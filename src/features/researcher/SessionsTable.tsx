@@ -70,11 +70,14 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
                 const tlx = s.survey.tlx ? (Object.values(s.survey.tlx).reduce((a, b) => a + b, 0) / 6).toFixed(0) : '–';
                 const sus = s.survey.sus ? (Object.values(s.survey.sus).reduce((a, b) => a + b, 0) * 2.5).toFixed(0) : '–';
 
+                const totalTrialsExpected = s.curatedProblems?.length || (s.mode === 'curated' ? 15 : 10);
                 return (
                   <tr key={s.id} style={{ borderBottom: '1px solid var(--line)' }}>
                     <td style={{ padding: '8px', fontWeight: 600, fontFamily: 'var(--f-mono)' }}>{s.id}</td>
-                    <td style={{ padding: '8px', textTransform: 'capitalize' }}>{s.mode}</td>
-                    <td style={{ padding: '8px' }}>{trials.length} / 10</td>
+                    <td style={{ padding: '8px', textTransform: 'capitalize' }}>
+                      {s.mode === 'curated' ? 'Curated (5A/5S/5M)' : s.mode}
+                    </td>
+                    <td style={{ padding: '8px' }}>{trials.length} / {totalTrialsExpected}</td>
                     <td style={{ padding: '8px', color: 'var(--accent)' }}>{acc}</td>
                     <td style={{ padding: '8px' }}>{meanTime}</td>
                     <td style={{ padding: '8px' }}>{tlx}</td>

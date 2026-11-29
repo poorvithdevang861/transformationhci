@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ExperimentSession, TrialData } from '../../core/storage/types';
+import { ExperimentSession, TrialData, ProblemCondition } from '../../core/storage/types';
 import { LocalStore } from '../../core/storage/local-store';
 import { saveResultsToServer } from '../../core/storage/api-client';
 import { gazeTracker } from '../../core/gaze/webgazer-service';
 import { journeyTracker } from '../../core/gaze/journey-tracker';
-import { SETS } from '../../core/geometry/problems';
+import { SETS, curateParticipantSession, CuratedProblem } from '../../core/geometry/problems';
 import { WelcomeStep } from './WelcomeStep';
 import { IntroStep } from './IntroStep';
 import { CalibrationStep } from './CalibrationStep';
@@ -35,16 +35,25 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
 
   const config = LocalStore.getConfig();
   const mainQuestions = config.mainQuestions;
+  const curatedProblems = session?.curatedProblems as CuratedProblem[] | undefined;
+  const isCurated = Boolean(curatedProblems && curatedProblems.length > 0);
+  const totalTrialsCount = isCurated && curatedProblems ? curatedProblems.length : mainQuestions.length;
 
-  const handleStartWelcome = async (pid: string, mode: 'static' | 'animation' | 'randomise', deviceType: string) => {
+  const handleStartWelcome = async (
+    pid: string,
+    mode: 'static' | 'animation' | 'randomise' | 'curated',
+    deviceType: string
+  ) => {
     const res = await gazeTracker.connectCamera();
+    const curated = curateParticipantSession();
     const newSession: ExperimentSession = {
       id: pid,
-      mode,
+      mode: mode || 'curated',
       createdAt: new Date().toISOString(),
       eyeTracking: res.camera,
       device: { type: deviceType, w: window.innerWidth, h: window.innerHeight, touch: 'ontouchstart' in window },
       config,
+      curatedProblems: curated,
       trials: [],
       survey: {}
     };
@@ -58,7 +67,8 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     setTrialStartTime(performance.now());
     gazeTracker.startRecording();
     if (session) {
-      journeyTracker.startTrial(session.id, session.id, mainQuestions[0] + 1);
+      const pIdx = isCurated && curatedProblems ? (curatedProblems[0].globalId || 1) : (mainQuestions[0] + 1);
+      journeyTracker.startTrial(session.id, session.id, pIdx);
     }
     setStep('trial');
   };
@@ -74,8 +84,23 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     if (!session) return;
     const qGrid = (document.querySelector('.qgrid') || document.querySelector('.qpanel')) as HTMLElement | null;
     const gazeRes = gazeTracker.stopRecording(qGrid);
-    const problemIdx = mainQuestions[trialIndex];
-    const correctAns = SETS[config.mainSet].answers[problemIdx];
+
+    let problemIdx = mainQuestions[trialIndex];
+    let correctAns = SETS[config.mainSet].answers[problemIdx];
+    let condition: ProblemCondition =
+      session.mode === 'randomise'
+        ? (trialIndex % 2 === 0 ? 'animated' : 'static')
+        : session.mode === 'animation'
+        ? 'animated'
+        : 'static';
+
+    if (isCurated && curatedProblems && curatedProblems[trialIndex]) {
+      const curProblem = curatedProblems[trialIndex];
+      problemIdx = curProblem.problemIdx;
+      correctAns = curProblem.answer;
+      condition = curProblem.category;
+    }
+
     const isCorrect = choice === correctAns;
     const elapsed = Math.round(performance.now() - trialStartTime);
     const journeyRes = journeyTracker.completeTrial(choice, isCorrect);
@@ -83,7 +108,7 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     const trial: TrialData = {
       idx: trialIndex + 1,
       problemIdx,
-      condition: session.mode === 'randomise' ? (trialIndex % 2 === 0 ? 'animated' : 'static') : session.mode === 'animation' ? 'animated' : 'static',
+      condition,
       choice,
       answer: correctAns,
       correct: isCorrect,
@@ -103,12 +128,15 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     LocalStore.saveSession(updatedSession);
     saveResultsToServer(updatedSession);
 
-    if (trialIndex + 1 < mainQuestions.length) {
+    if (trialIndex + 1 < totalTrialsCount) {
       const nextIdx = trialIndex + 1;
       setTrialIndex(nextIdx);
       setTrialStartTime(performance.now());
       gazeTracker.startRecording();
-      journeyTracker.startTrial(session.id, session.id, mainQuestions[nextIdx] + 1);
+      const nextPIdx = isCurated && curatedProblems
+        ? (curatedProblems[nextIdx].globalId || nextIdx + 1)
+        : (mainQuestions[nextIdx] + 1);
+      journeyTracker.startTrial(session.id, session.id, nextPIdx);
     } else {
       setStep('effort');
     }
@@ -143,11 +171,21 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
       )}
       {step === 'trial' && session && (
         <PuzzleTrial
-          setIdx={config.mainSet}
-          problemIdx={mainQuestions[trialIndex]}
+          setIdx={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].setIdx : config.mainSet}
+          problemIdx={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].problemIdx : mainQuestions[trialIndex]}
+          sheetProblemIdx={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].sheetProblemIdx : mainQuestions[trialIndex]}
+          specString={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].spec : undefined}
           trialNumber={trialIndex + 1}
-          totalTrials={mainQuestions.length}
-          condition={session.mode === 'randomise' ? (trialIndex % 2 === 0 ? 'animated' : 'static') : session.mode === 'animation' ? 'animated' : 'static'}
+          totalTrials={totalTrialsCount}
+          condition={
+            isCurated && curatedProblems && curatedProblems[trialIndex]
+              ? curatedProblems[trialIndex].category
+              : session.mode === 'randomise'
+              ? (trialIndex % 2 === 0 ? 'animated' : 'static')
+              : session.mode === 'animation'
+              ? 'animated'
+              : 'static'
+          }
           hintWindows={config.hintWindows}
           animSeconds={config.animSeconds}
           onAnswerConfirmed={handleAnswerTrial}

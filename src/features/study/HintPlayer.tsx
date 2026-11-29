@@ -8,7 +8,7 @@ import { Icon } from '../../components/common/Icon';
 
 interface HintPlayerProps {
   spec: ProblemSpec;
-  condition: 'static' | 'animated';
+  condition: 'static' | 'animated' | 'mixed';
   windows?: number[];
   animSeconds?: number;
   onHintsChanged?: (count: number) => void;
@@ -26,6 +26,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
   const hints = hintsFor(spec);
   const n = hints.length;
   const isAnimated = condition === 'animated';
+  const hasAnimation = condition === 'animated' || condition === 'mixed';
 
   // Hints start from the first clue on every question
   const [front, setFront] = useState(0);
@@ -65,7 +66,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           return next;
         });
 
-        if (isAnimated) {
+        if (hasAnimation) {
           if (holdRef.current > 0) {
             holdRef.current -= dt * speed;
             if (holdRef.current <= 0 && progress >= 1) {
@@ -91,7 +92,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [front, paused, speed, progress, isAnimated, animSeconds, n]);
+  }, [front, paused, speed, progress, hasAnimation, animSeconds, n]);
 
   if (n === 0) return null;
 
@@ -181,8 +182,31 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
         </div>
       </div>
 
-      {isAnimated ? (
+      {condition === 'animated' ? (
         <AnimatedHintStage spec={spec} hints={hints} viewIndex={view} progress={progress} />
+      ) : condition === 'mixed' ? (
+        <div className="hint-mixed" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <AnimatedHintStage spec={spec} hints={hints} viewIndex={view} progress={progress} />
+          <div
+            className="hint-text"
+            style={{
+              padding: '8px 12px',
+              background: 'var(--sunken)',
+              borderRadius: '8px',
+              border: '1px solid var(--line)',
+              fontSize: '0.86rem'
+            }}
+          >
+            <p className="hsay" style={{ margin: 0 }}>
+              <b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}
+            </p>
+            {curHint.step > 0 && (
+              <p className="hwhich meta" style={{ margin: '4px 0 0', fontSize: '0.74rem' }}>
+                Follows earlier transformation on this shape
+              </p>
+            )}
+          </div>
+        </div>
       ) : (
         <div className="hint-text">
           <p className="hsay"><b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}</p>
@@ -220,7 +244,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
         view={view}
         totalHints={n}
         paused={paused}
-        isAnimated={isAnimated}
+        isAnimated={hasAnimation}
         speed={speed}
         onPrev={() => {
           const nextV = Math.max(0, view - 1);

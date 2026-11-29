@@ -4,20 +4,13 @@ import { HeroPuzzleIllustration } from '../../components/common/HeroPuzzleIllust
 import { LocalStore } from '../../core/storage/local-store';
 
 interface WelcomeStepProps {
-  onStart: (pid: string, mode: 'static' | 'animation' | 'randomise', device: string) => void;
+  onStart: (pid: string, mode: 'static' | 'animation' | 'randomise' | 'curated', device: string) => void;
 }
 
 export const WelcomeStep: React.FC<WelcomeStepProps> = ({ onStart }) => {
   const [pid] = useState(() => LocalStore.getNextParticipantId());
-  const [mode, setMode] = useState<'static' | 'animation' | 'randomise'>('animation');
   const [device, setDevice] = useState<'laptop' | 'tablet'>('laptop');
   const [consent, setConsent] = useState(false);
-
-  const modes = [
-    { id: 'animation', icon: 'i-puzzle-anim', label: 'Animated', sub: 'Morphing shapes' },
-    { id: 'static', icon: 'i-puzzle-static', label: 'Static', sub: 'Text explanations' },
-    { id: 'randomise', icon: 'i-puzzle-mixed', label: 'Mixed', sub: 'Alternating' }
-  ] as const;
 
   const devices = [
     { id: 'laptop', icon: 'i-laptop', label: 'Laptop' },
@@ -47,47 +40,45 @@ export const WelcomeStep: React.FC<WelcomeStepProps> = ({ onStart }) => {
             Transformation-EyeGaze Study
           </h2>
           <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            Infer the rule from A to B and apply it to C across 10 visual analogy puzzles.
+            Infer the rule from A to B and apply it to C across 15 visual analogy puzzles.
           </p>
         </div>
 
-        {/* Clue Mode Selector */}
-        <div>
-          <div className="lbl" style={{ marginBottom: '8px' }}>
-            Clue Presentation
+        {/* Experiment Design Info Card */}
+        <div
+          style={{
+            padding: '14px 16px',
+            borderRadius: '12px',
+            background: 'var(--sunken)',
+            border: '1px solid var(--line)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Icon name="i-shuffle" size="sm" />
+            <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink)' }}>
+              15 Curated Trials · Within-Subjects Experiment
+            </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
-            {modes.map((m) => {
-              const isActive = mode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMode(m.id)}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '14px 10px',
-                    borderRadius: '12px',
-                    border: isActive ? '1.5px solid var(--ink)' : '1px solid var(--line)',
-                    background: isActive ? 'var(--raised)' : 'var(--sunken)',
-                    color: isActive ? 'var(--ink)' : 'var(--muted)',
-                    transition: 'all 0.12s ease',
-                    textAlign: 'center',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <Icon name={m.icon} />
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>{m.label}</div>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--faint)' }}>{m.sub}</div>
-                  </div>
-                </button>
-              );
-            })}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: '4px' }}>
+            <div style={{ padding: '8px', background: 'var(--raised)', borderRadius: '8px', border: '1px solid var(--line)', textAlign: 'center' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>5 Animated</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Morphing clues</div>
+            </div>
+            <div style={{ padding: '8px', background: 'var(--raised)', borderRadius: '8px', border: '1px solid var(--line)', textAlign: 'center' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>5 Static</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Textual clues</div>
+            </div>
+            <div style={{ padding: '8px', background: 'var(--raised)', borderRadius: '8px', border: '1px solid var(--line)', textAlign: 'center' }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>5 Mixed</div>
+              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Dual-coding clues</div>
+            </div>
           </div>
+          <p style={{ margin: '4px 0 0', fontSize: '0.76rem', color: 'var(--faint)', lineHeight: 1.4 }}>
+            Clues are randomly sampled from the question banks and interleaved for each session to ensure unbiased gaze analysis.
+          </p>
         </div>
 
         {/* Participant & Device */}
@@ -196,7 +187,7 @@ export const WelcomeStep: React.FC<WelcomeStepProps> = ({ onStart }) => {
         <button
           type="button"
           disabled={!consent || !pid.trim()}
-          onClick={() => onStart(pid.trim(), mode, device)}
+          onClick={() => onStart(pid.trim(), 'curated', device)}
           className="ibtn primary"
           style={{
             width: '100%',

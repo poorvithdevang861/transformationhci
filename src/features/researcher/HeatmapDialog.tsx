@@ -127,8 +127,21 @@ export const HeatmapDialog: React.FC<HeatmapDialogProps> = ({ session, onClose }
         {currentTrial && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem' }}>
             <span className="pill">
-              <Icon name={currentTrial.condition === 'animated' ? 'i-puzzle-anim' : 'i-puzzle-static'} size="sm" />
-              {currentTrial.condition === 'animated' ? 'Animated' : 'Static'}
+              <Icon
+                name={
+                  currentTrial.condition === 'animated'
+                    ? 'i-puzzle-anim'
+                    : currentTrial.condition === 'mixed'
+                    ? 'i-puzzle-mixed'
+                    : 'i-puzzle-static'
+                }
+                size="sm"
+              />
+              {currentTrial.condition === 'animated'
+                ? 'Animated'
+                : currentTrial.condition === 'mixed'
+                ? 'Mixed'
+                : 'Static'}
             </span>
             <span
               className="pill"

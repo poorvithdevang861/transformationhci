@@ -1,10 +1,12 @@
 import { AoiMetric, GazePoint, Fixation, BoundaryRect } from '../gaze/types';
 import { GazeJourneyEvent, HintJourneySummary } from '../gaze/journey-types';
 
+export type ProblemCondition = 'static' | 'animated' | 'mixed';
+
 export interface TrialData {
   idx: number;
   problemIdx: number;
-  condition: 'static' | 'animated';
+  condition: ProblemCondition;
   choice: number | null;
   answer: number;
   correct: boolean;
@@ -38,7 +40,7 @@ export interface StudyConfig {
 
 export interface ExperimentSession {
   id: string;
-  mode: 'static' | 'animation' | 'randomise';
+  mode: 'static' | 'animation' | 'randomise' | 'curated';
   createdAt: string;
   completedAt?: string;
   eyeTracking: boolean;
@@ -49,6 +51,7 @@ export interface ExperimentSession {
     touch: boolean;
   };
   config: StudyConfig;
+  curatedProblems?: any[];
   trials: TrialData[];
   survey: SurveyRatings;
 }

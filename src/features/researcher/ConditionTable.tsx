@@ -1,23 +1,27 @@
 import React from 'react';
-import { ExperimentSession } from '../../core/storage/types';
+import { ExperimentSession, ProblemCondition } from '../../core/storage/types';
 
 interface ConditionTableProps {
   sessions: ExperimentSession[];
 }
 
 export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
-  const stats: Record<string, { trials: number; correct: number; timeMs: number; hints: number }> = {
+  const stats: Record<ProblemCondition, { trials: number; correct: number; timeMs: number; hints: number }> = {
     static: { trials: 0, correct: 0, timeMs: 0, hints: 0 },
-    animated: { trials: 0, correct: 0, timeMs: 0, hints: 0 }
+    animated: { trials: 0, correct: 0, timeMs: 0, hints: 0 },
+    mixed: { trials: 0, correct: 0, timeMs: 0, hints: 0 }
   };
 
   sessions.forEach((s) => {
     (s.trials || []).forEach((t) => {
-      const cond = t.condition === 'animated' ? 'animated' : 'static';
-      stats[cond].trials++;
-      if (t.correct) stats[cond].correct++;
-      stats[cond].timeMs += t.timeMs || 0;
-      stats[cond].hints += t.hintsUsed || 0;
+      const cond: ProblemCondition =
+        t.condition === 'animated' ? 'animated' : t.condition === 'mixed' ? 'mixed' : 'static';
+      if (stats[cond]) {
+        stats[cond].trials++;
+        if (t.correct) stats[cond].correct++;
+        stats[cond].timeMs += t.timeMs || 0;
+        stats[cond].hints += t.hintsUsed || 0;
+      }
     });
   });
 
@@ -34,7 +38,7 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
           </tr>
         </thead>
         <tbody>
-          {(['static', 'animated'] as const).map((cond) => {
+          {(['static', 'animated', 'mixed'] as const).map((cond) => {
             const row = stats[cond];
             const acc = row.trials > 0 ? ((row.correct / row.trials) * 100).toFixed(1) + '%' : '–';
             const meanTime = row.trials > 0 ? (row.timeMs / row.trials / 1000).toFixed(2) + 's' : '–';

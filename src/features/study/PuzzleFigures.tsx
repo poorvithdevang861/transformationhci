@@ -7,7 +7,7 @@ import { NONE_OP } from '../../core/geometry/operations';
 
 interface PuzzleFiguresProps {
   spec: ProblemSpec;
-  condition?: 'static' | 'animated';
+  condition?: 'static' | 'animated' | 'mixed';
   set?: ProblemSet;
   problemIdx?: number;
 }

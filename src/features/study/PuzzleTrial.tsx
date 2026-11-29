@@ -14,7 +14,9 @@ interface PuzzleTrialProps {
   problemIdx: number;
   trialNumber: number;
   totalTrials: number;
-  condition: 'static' | 'animated';
+  condition: 'static' | 'animated' | 'mixed';
+  specString?: string;
+  sheetProblemIdx?: number;
   hintWindows?: number[];
   animSeconds?: number;
   onAnswerConfirmed: (choice: number, hintsUsed: number) => void;
@@ -27,13 +29,16 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
   trialNumber,
   totalTrials,
   condition,
+  specString: propSpecString,
+  sheetProblemIdx,
   hintWindows = [20, 20, 20, 20],
   animSeconds = 1.6,
   onAnswerConfirmed,
   onExitStudy
 }) => {
   const currentSet = SETS[setIdx] || SETS[0];
-  const specString = currentSet.specs[problemIdx] || currentSet.specs[0];
+  const activeSheetProblemIdx = sheetProblemIdx !== undefined ? sheetProblemIdx : problemIdx;
+  const specString = propSpecString || currentSet.specs[activeSheetProblemIdx] || currentSet.specs[0];
   const spec = parseSpec(specString);
 
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
@@ -142,8 +147,17 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
               <h2 className="ptitle">Which figure completes A : B :: C : ?</h2>
             </div>
             <span className="pill">
-              <Icon name={condition === 'animated' ? 'i-puzzle-anim' : 'i-puzzle-static'} size="sm" />
-              {condition === 'animated' ? 'Animated' : 'Static'}
+              <Icon
+                name={
+                  condition === 'animated'
+                    ? 'i-puzzle-anim'
+                    : condition === 'mixed'
+                    ? 'i-puzzle-mixed'
+                    : 'i-puzzle-static'
+                }
+                size="sm"
+              />
+              {condition === 'animated' ? 'Animated' : condition === 'mixed' ? 'Mixed' : 'Static'}
             </span>
           </div>
 
@@ -151,12 +165,12 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
             spec={spec}
             condition={condition}
             set={currentSet}
-            problemIdx={problemIdx}
+            problemIdx={activeSheetProblemIdx}
           />
 
           <CandidatePicker
             set={currentSet}
-            problemIdx={problemIdx}
+            problemIdx={activeSheetProblemIdx}
             selectedOption={selectedOption}
             onSelectOption={(num) => {
               setSelectedOption(num);
@@ -186,7 +200,7 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
 
         <section style={{ minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
           <HintPlayer
-            key={`hint-player-${setIdx}-${problemIdx}`}
+            key={`hint-player-${setIdx}-${problemIdx}-${condition}`}
             spec={spec}
             condition={condition}
             windows={hintWindows}
@@ -222,7 +236,7 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-              You are solving 10 geometric analogy puzzles. Infer how Figure A transforms into Figure B, and apply the same rules to Figure C.
+              You are solving 15 geometric analogy puzzles (5 animated, 5 static text, 5 mixed clues). Infer how Figure A transforms into Figure B, and apply the same rules to Figure C.
             </p>
 
             <div

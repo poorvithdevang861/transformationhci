@@ -2,14 +2,12 @@ import React from 'react';
 import { Icon } from '../../components/common/Icon';
 
 interface IntroStepProps {
-  mode: 'static' | 'animation' | 'randomise';
+  mode: 'static' | 'animation' | 'randomise' | 'curated';
   onBegin: () => void;
   onBack?: () => void;
 }
 
-export const IntroStep: React.FC<IntroStepProps> = ({ mode, onBegin, onBack }) => {
-  const isAnim = mode === 'animation';
-
+export const IntroStep: React.FC<IntroStepProps> = ({ mode: _mode, onBegin, onBack }) => {
   return (
     <div style={{ maxWidth: '580px', margin: '32px auto', width: '100%' }}>
       <div
@@ -30,7 +28,7 @@ export const IntroStep: React.FC<IntroStepProps> = ({ mode, onBegin, onBack }) =
             Visual Reasoning Procedure
           </h2>
           <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            You will solve 10 geometric analogy puzzles. Infer how Figure A transforms into Figure B, and apply the same rules to Figure C.
+            You will solve 15 geometric analogy puzzles (5 animated, 5 static text, 5 mixed clues). Infer how Figure A transforms into Figure B, and apply the same rules to Figure C.
           </p>
         </div>
 
