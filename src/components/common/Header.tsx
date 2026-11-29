@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from './Icon';
 import { HeroPuzzleIllustration } from './HeroPuzzleIllustration';
+import { AuthUser } from '../../core/auth/auth-service';
 
 export type AppView = 'study' | 'researcher' | 'analytics';
 
@@ -10,6 +11,8 @@ interface HeaderProps {
   statusChip?: React.ReactNode;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
+  currentUser: AuthUser | null;
+  onSignOut: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,8 +20,13 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigate,
   statusChip,
   theme,
-  onToggleTheme
+  onToggleTheme,
+  currentUser,
+  onSignOut
 }) => {
+  const isAdmin = currentUser?.role === 'admin';
+  const isUser = currentUser?.role === 'user';
+
   return (
     <header
       className="edge app-header"
@@ -39,7 +47,9 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="l">
         <button
           type="button"
-          onClick={() => onNavigate('study')}
+          onClick={() => {
+            if (currentUser) onNavigate('study');
+          }}
           style={{
             border: 0,
             background: 'transparent',
@@ -47,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            cursor: 'pointer',
+            cursor: currentUser ? 'pointer' : 'default',
             textAlign: 'left'
           }}
         >
@@ -66,41 +76,85 @@ export const Header: React.FC<HeaderProps> = ({
             <h1 style={{ fontSize: '1rem', fontWeight: 600, margin: 0, lineHeight: 1.2 }}>
               Transformation-EyeGaze Study
             </h1>
-            <span className="meta" style={{ fontSize: '0.74rem' }}>Cognitive Science Experiment</span>
+            <span className="meta" style={{ fontSize: '0.74rem' }}>
+              {isAdmin ? 'Researcher & Analytics Console' : 'Cognitive Science Experiment'}
+            </span>
           </div>
         </button>
       </div>
 
       <div className="r" style={{ gap: '8px' }}>
         {statusChip}
-        <button
-          type="button"
-          className={`ibtn tb ${currentView === 'study' ? 'primary' : ''}`}
-          onClick={() => onNavigate('study')}
-          style={{ height: '34px', borderRadius: '8px', padding: '0 14px', fontSize: '0.84rem' }}
-        >
-          <Icon name="i-book-open" size="sm" />
-          <span>Study</span>
-        </button>
-        <button
-          type="button"
-          className={`ibtn tb ${currentView === 'researcher' ? 'primary' : ''}`}
-          onClick={() => onNavigate('researcher')}
-          style={{ height: '34px', borderRadius: '8px', padding: '0 14px', fontSize: '0.84rem' }}
-        >
-          <Icon name="i-chart" size="sm" />
-          <span>Researcher</span>
-        </button>
-        <button
-          type="button"
-          className={`ibtn tb ${currentView === 'analytics' ? 'primary' : ''}`}
-          onClick={() => onNavigate('analytics')}
-          style={{ height: '34px', borderRadius: '8px', padding: '0 14px', fontSize: '0.84rem' }}
-          title="Eye-Gaze Journey & Hint Interaction Analytics"
-        >
-          <Icon name="i-eye" size="sm" />
-          <span>Journey Analytics</span>
-        </button>
+
+        {/* Admin Navigation Options */}
+        {isAdmin && (
+          <>
+            <button
+              type="button"
+              className={`ibtn tb ${currentView === 'study' ? 'primary' : ''}`}
+              onClick={() => onNavigate('study')}
+              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
+            >
+              <Icon name="i-book-open" size="sm" />
+              <span>Study</span>
+            </button>
+            <button
+              type="button"
+              className={`ibtn tb ${currentView === 'researcher' ? 'primary' : ''}`}
+              onClick={() => onNavigate('researcher')}
+              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
+            >
+              <Icon name="i-chart" size="sm" />
+              <span>Researcher</span>
+            </button>
+            <button
+              type="button"
+              className={`ibtn tb ${currentView === 'analytics' ? 'primary' : ''}`}
+              onClick={() => onNavigate('analytics')}
+              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
+              title="Eye-Gaze Journey & Hint Interaction Analytics"
+            >
+              <Icon name="i-eye" size="sm" />
+              <span>Journey Analytics</span>
+            </button>
+          </>
+        )}
+
+        {/* Role Badge */}
+        {currentUser && (
+          <span
+            className="pill"
+            style={{
+              fontSize: '0.74rem',
+              background: isAdmin ? 'rgba(168, 85, 247, 0.15)' : 'var(--raised)',
+              color: isAdmin ? 'var(--accent)' : 'var(--muted)',
+              borderColor: isAdmin ? 'rgba(168, 85, 247, 0.3)' : 'var(--line)',
+              padding: '2px 8px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px'
+            }}
+          >
+            <Icon name={isAdmin ? 'i-shield' : 'i-user'} size="sm" />
+            <span>{isAdmin ? 'Admin' : 'User'}</span>
+          </span>
+        )}
+
+        {/* Sign Out Button */}
+        {currentUser && (
+          <button
+            type="button"
+            className="ibtn tb"
+            onClick={onSignOut}
+            title={`Sign out of ${currentUser.username} session`}
+            style={{ height: '34px', borderRadius: '8px', padding: '0 10px', fontSize: '0.8rem', gap: '5px' }}
+          >
+            <Icon name="i-log-out" size="sm" />
+            <span>Sign Out</span>
+          </button>
+        )}
+
+        {/* Theme Toggle */}
         <button
           type="button"
           className="ibtn tb"

@@ -3,6 +3,7 @@ import { ExperimentSession } from '../../core/storage/types';
 import { formatSessionResultsTxt } from '../../core/storage/results-formatter';
 import { downloadBlob } from '../../core/storage/api-client';
 import { Icon } from '../../components/common/Icon';
+import { AuthService } from '../../core/auth/auth-service';
 
 interface CompletionStepProps {
   session: ExperimentSession;
@@ -118,15 +119,17 @@ export const CompletionStep: React.FC<CompletionStepProps> = ({
             <Icon name="i-arrow-left" size="sm" />
             <span>Back to Home</span>
           </button>
-          <button
-            type="button"
-            className="ibtn tb"
-            onClick={onOpenResearcher}
-            style={{ height: '36px', borderRadius: '8px', padding: '0 14px' }}
-          >
-            <Icon name="i-chart" size="sm" />
-            <span>Researcher Dashboard</span>
-          </button>
+          {AuthService.getCurrentUser()?.role === 'admin' && (
+            <button
+              type="button"
+              className="ibtn tb"
+              onClick={onOpenResearcher}
+              style={{ height: '36px', borderRadius: '8px', padding: '0 14px' }}
+            >
+              <Icon name="i-chart" size="sm" />
+              <span>Researcher Dashboard</span>
+            </button>
+          )}
         </div>
       </div>
     </div>
