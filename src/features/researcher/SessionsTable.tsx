@@ -1,5 +1,7 @@
 import React from 'react';
 import { ExperimentSession } from '../../core/storage/types';
+import { formatSessionResultsTxt } from '../../core/storage/results-formatter';
+import { downloadBlob } from '../../core/storage/api-client';
 import { Icon } from '../../components/common/Icon';
 
 interface SessionsTableProps {
@@ -83,15 +85,43 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
                     <td style={{ padding: '8px' }}>{tlx}</td>
                     <td style={{ padding: '8px' }}>{sus}</td>
                     <td style={{ padding: '8px' }}>
-                      <button
-                        type="button"
-                        className="ibtn tb"
-                        onClick={() => onInspectSession(s)}
-                        style={{ height: '30px', fontSize: '0.78rem' }}
-                      >
-                        <Icon name="i-eye" size="sm" />
-                        Heatmap
-                      </button>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          className="ibtn tb"
+                          onClick={() => onInspectSession(s)}
+                          style={{ height: '30px', fontSize: '0.78rem', padding: '0 10px' }}
+                          title="Inspect gaze heatmap and trials"
+                        >
+                          <Icon name="i-eye" size="sm" />
+                          <span>Heatmap</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="ibtn tb"
+                          onClick={() => {
+                            const txt = formatSessionResultsTxt(s);
+                            downloadBlob(txt, `results_${s.id}_${Date.now()}.txt`, 'text/plain;charset=utf-8');
+                          }}
+                          style={{ height: '30px', fontSize: '0.78rem', padding: '0 10px' }}
+                          title="Download participant results.txt"
+                        >
+                          <Icon name="i-file-text" size="sm" />
+                          <span>TXT</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="ibtn tb"
+                          onClick={() => {
+                            downloadBlob(JSON.stringify(s, null, 2), `session_${s.id}_${Date.now()}.json`, 'application/json');
+                          }}
+                          style={{ height: '30px', fontSize: '0.78rem', padding: '0 10px' }}
+                          title="Download participant session JSON"
+                        >
+                          <Icon name="i-code" size="sm" />
+                          <span>JSON</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
