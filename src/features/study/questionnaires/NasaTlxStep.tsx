@@ -44,34 +44,31 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
   };
 
   return (
-    <div style={{ maxWidth: '1160px', margin: '24px auto', width: '100%' }}>
+    <div style={{ maxWidth: '1160px', margin: '16px auto', width: '100%' }}>
       <div
         className="panel"
         style={{
-          borderRadius: '20px',
-          padding: '28px',
+          borderRadius: '18px',
+          padding: '20px 22px',
           boxShadow: 'none',
           border: '1px solid var(--line)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '20px'
+          gap: '16px'
         }}
       >
         <div>
           <div className="eyebrow">Task workload</div>
-          <h2 className="ptitle" style={{ fontSize: '1.35rem', margin: '4px 0 8px' }}>
-            NASA-TLX Assessment by Clue Category
+          <h2 className="ptitle" style={{ fontSize: '1.3rem', margin: '4px 0 0' }}>
+            NASA-TLX Assessment (0–100)
           </h2>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            Adjust the sliders inside each card to reflect your workload experience for Static, Animated, and Mixed clue puzzles.
-          </p>
         </div>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '14px'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: '12px'
           }}
         >
           {CONDITION_CARDS.map((card) => {
@@ -84,16 +81,17 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
               <div
                 key={card.id}
                 style={{
+                  minWidth: 0,
                   background: 'var(--sunken)',
                   border: '1px solid var(--line)',
                   borderRadius: '14px',
-                  padding: '16px',
+                  padding: '14px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '10px'
                 }}
               >
-                <div className="edge" style={{ borderBottom: '1px solid var(--line)', paddingBottom: '10px' }}>
+                <div className="edge" style={{ borderBottom: '1px solid var(--line)', paddingBottom: '8px' }}>
                   <div className="l" style={{ gap: '8px', alignItems: 'center' }}>
                     <span
                       style={{
@@ -104,17 +102,18 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
                         border: '1px solid var(--line)',
                         display: 'grid',
                         placeItems: 'center',
-                        color: card.accentColor
+                        color: card.accentColor,
+                        flexShrink: 0
                       }}
                     >
                       <Icon name={card.icon} size="sm" />
                     </span>
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--ink)' }}>{card.title}</div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>{card.subtitle}</div>
+                      <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--ink)' }}>{card.title}</div>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>{card.subtitle}</div>
                     </div>
                   </div>
-                  <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.76rem', color: card.accentColor }}>
+                  <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.74rem', color: card.accentColor }}>
                     Mean: {meanScore}
                   </span>
                 </div>
@@ -126,24 +125,23 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
                       style={{
                         background: 'var(--panel)',
                         border: '1px solid var(--line)',
-                        padding: '10px 12px',
-                        borderRadius: '10px'
+                        padding: '8px 10px',
+                        borderRadius: '9px'
                       }}
                     >
-                      <div className="edge" style={{ marginBottom: '2px' }}>
-                        <span style={{ fontWeight: 600, fontSize: '0.82rem' }}>{dim.name}</span>
-                        <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.76rem' }}>
+                      <div className="edge" style={{ marginBottom: '4px' }}>
+                        <span style={{ fontWeight: 600, fontSize: '0.8rem' }}>{dim.name}</span>
+                        <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.74rem' }}>
                           {condValues[dim.key]} / 100
                         </span>
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--faint)', marginBottom: '6px' }}>{dim.desc}</div>
                       <input
                         type="range"
                         min="0"
                         max="100"
                         value={condValues[dim.key]}
                         onChange={(e) => handleSliderChange(card.id, dim.key, +e.target.value)}
-                        style={{ width: '100%', accentColor: card.accentColor }}
+                        style={{ width: '100%', accentColor: card.accentColor, margin: 0 }}
                       />
                     </div>
                   ))}
