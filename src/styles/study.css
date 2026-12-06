@@ -623,6 +623,20 @@
   border-color: var(--hint);
 }
 
+.seg-t.upcoming {
+  opacity: 0.72;
+}
+
+.seg-t.upcoming:hover,
+.seg-t.revealed:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.seg-t:not(:disabled) {
+  cursor: pointer;
+}
+
 .hint-ctrl {
   display: flex;
   justify-content: space-between;

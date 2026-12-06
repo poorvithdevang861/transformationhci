@@ -221,13 +221,12 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
         elapsed={elapsed}
         getWindowMs={getWindowMs}
         onSelectHint={(k) => {
+          // Any timeline segment is clickable: jump back, or skip ahead and unlock
           if (k > front) {
             setFront(k);
             setElapsed((prev) => {
               const nextE = [...prev];
-              for (let i = 0; i < k; i++) {
-                nextE[i] = getWindowMs(i);
-              }
+              for (let i = 0; i < k; i++) nextE[i] = getWindowMs(i);
               return nextE;
             });
             onHintsChanged?.(k + 1);
@@ -237,6 +236,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           }
           setView(k);
           setProgress(0);
+          holdRef.current = 250;
         }}
       />
 
@@ -247,44 +247,44 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
         isAnimated={hasAnimation}
         speed={speed}
         onPrev={() => {
-          const nextV = Math.max(0, view - 1);
+          if (view <= 0) return;
+          const nextV = view - 1;
           setView(nextV);
           setProgress(0);
+          holdRef.current = 250;
           onHintAction?.('prev', nextV);
         }}
         onTogglePause={() => {
           setPaused((p) => {
-            const nextP = !p;
             onHintAction?.('pause', view);
-            return nextP;
+            return !p;
           });
         }}
         onReplay={() => {
           setProgress(0);
+          holdRef.current = 250;
           setPaused(false);
           onHintAction?.('replay', view);
         }}
         onNext={() => {
-          if (view < n - 1) {
-            const nextV = view + 1;
-            // Advance to next hint immediately even if previous hint has time left
-            if (nextV > front) {
-              setFront(nextV);
-              setElapsed((prev) => {
-                const nextE = [...prev];
-                for (let i = 0; i < nextV; i++) {
-                  nextE[i] = getWindowMs(i);
-                }
-                return nextE;
-              });
-              onHintsChanged?.(nextV + 1);
-              onHintAction?.('reveal', nextV);
-            } else {
-              onHintAction?.('next', nextV);
-            }
-            setView(nextV);
-            setProgress(0);
+          // Never lock on the timer — Next always skips to the following hint
+          if (view >= n - 1) return;
+          const nextV = view + 1;
+          if (nextV > front) {
+            setFront(nextV);
+            setElapsed((prev) => {
+              const nextE = [...prev];
+              for (let i = 0; i < nextV; i++) nextE[i] = getWindowMs(i);
+              return nextE;
+            });
+            onHintsChanged?.(nextV + 1);
+            onHintAction?.('reveal', nextV);
+          } else {
+            onHintAction?.('next', nextV);
           }
+          setView(nextV);
+          setProgress(0);
+          holdRef.current = 250;
         }}
         onSpeedChange={setSpeed}
       />

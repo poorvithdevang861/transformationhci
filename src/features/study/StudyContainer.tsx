@@ -142,14 +142,30 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     }
   };
 
-  const updateSurveyAndNext = (key: keyof ExperimentSession['survey'], val: any, nextStep: StudyStep) => {
+  const updateSurveyFieldsAndNext = (
+    patch: Partial<ExperimentSession['survey']>,
+    nextStep: StudyStep
+  ) => {
     if (!session) return;
-    const updated = { ...session, survey: { ...session.survey, [key]: val } };
+    const updated = { ...session, survey: { ...session.survey, ...patch } };
     if (nextStep === 'done') updated.completedAt = new Date().toISOString();
     setSession(updated);
     LocalStore.saveSession(updated);
     saveResultsToServer(updated);
     setStep(nextStep);
+  };
+
+  const averageConditionMaps = (
+    byCond: Record<ProblemCondition, Record<string, number>>
+  ): Record<string, number> => {
+    const conds: ProblemCondition[] = ['static', 'animated', 'mixed'];
+    const keys = Object.keys(byCond.static || {});
+    const avg: Record<string, number> = {};
+    keys.forEach((k) => {
+      const sum = conds.reduce((acc, c) => acc + (byCond[c]?.[k] ?? 0), 0);
+      avg[k] = Number((sum / conds.length).toFixed(2));
+    });
+    return avg;
   };
 
   return (
@@ -192,18 +208,47 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
           onExitStudy={handleExitStudy}
         />
       )}
-      {step === 'effort' && <EffortStep onComplete={(r) => updateSurveyAndNext('mentalEffort', r, 'tlx')} />}
-      {step === 'tlx' && <NasaTlxStep onComplete={(tlx) => updateSurveyAndNext('tlx', tlx, 'agency')} onBack={() => setStep('effort')} />}
-      {step === 'agency' && <AgencyStep onComplete={(ag) => updateSurveyAndNext('agency', ag, 'sus')} onBack={() => setStep('tlx')} />}
-      {step === 'sus' && <SusStep onComplete={(sus, comments) => {
-        if (session) {
-          const updated = { ...session, survey: { ...session.survey, sus, comments }, completedAt: new Date().toISOString() };
-          setSession(updated);
-          LocalStore.saveSession(updated);
-          saveResultsToServer(updated);
-          setStep('done');
-        }
-      }} onBack={() => setStep('agency')} />}
+      {step === 'effort' && (
+        <EffortStep
+          onComplete={(byCond) => {
+            const avg = Number(((byCond.static + byCond.animated + byCond.mixed) / 3).toFixed(2));
+            updateSurveyFieldsAndNext({ mentalEffort: avg, mentalEffortByCondition: byCond }, 'tlx');
+          }}
+        />
+      )}
+      {step === 'tlx' && (
+        <NasaTlxStep
+          onComplete={(byCond) => {
+            updateSurveyFieldsAndNext(
+              { tlx: averageConditionMaps(byCond), tlxByCondition: byCond },
+              'agency'
+            );
+          }}
+          onBack={() => setStep('effort')}
+        />
+      )}
+      {step === 'agency' && (
+        <AgencyStep
+          onComplete={(byCond) => {
+            updateSurveyFieldsAndNext(
+              { agency: averageConditionMaps(byCond), agencyByCondition: byCond },
+              'sus'
+            );
+          }}
+          onBack={() => setStep('tlx')}
+        />
+      )}
+      {step === 'sus' && (
+        <SusStep
+          onComplete={(byCond, comments) => {
+            updateSurveyFieldsAndNext(
+              { sus: averageConditionMaps(byCond), susByCondition: byCond, comments },
+              'done'
+            );
+          }}
+          onBack={() => setStep('agency')}
+        />
+      )}
       {step === 'done' && session && (
         <CompletionStep session={session} onNewSession={() => setStep('welcome')} onOpenResearcher={() => onNavigate('researcher')} />
       )}

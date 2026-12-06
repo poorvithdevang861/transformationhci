@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Icon } from '../../../components/common/Icon';
+import { ProblemCondition } from '../../../core/storage/types';
+import { CONDITION_CARDS } from './condition-cards';
 
 const SUS_QUESTIONS = [
   { key: 'sus1', text: 'I think that I would like to use this system frequently.' },
@@ -10,23 +12,40 @@ const SUS_QUESTIONS = [
 ];
 
 interface SusStepProps {
-  onComplete: (ratings: Record<string, number>, comments: string) => void;
+  onComplete: (ratingsByCondition: Record<ProblemCondition, Record<string, number>>, comments: string) => void;
   onBack?: () => void;
 }
 
 export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
-  const [ratings, setRatings] = useState<Record<string, number>>({});
+  const [ratings, setRatings] = useState<Record<ProblemCondition, Record<string, number>>>({
+    static: {},
+    animated: {},
+    mixed: {}
+  });
   const [comments, setComments] = useState('');
 
-  const isComplete = SUS_QUESTIONS.every((q) => ratings[q.key] !== undefined);
+  const isCardComplete = (cond: ProblemCondition) =>
+    SUS_QUESTIONS.every((q) => ratings[cond][q.key] !== undefined);
+
+  const isComplete = CONDITION_CARDS.every((c) => isCardComplete(c.id));
+
+  const setRating = (cond: ProblemCondition, qKey: string, num: number) => {
+    setRatings((prev) => ({
+      ...prev,
+      [cond]: {
+        ...prev[cond],
+        [qKey]: num
+      }
+    }));
+  };
 
   return (
-    <div style={{ maxWidth: '640px', margin: '32px auto', width: '100%' }}>
+    <div style={{ maxWidth: '1160px', margin: '24px auto', width: '100%' }}>
       <div
         className="panel"
         style={{
           borderRadius: '20px',
-          padding: '32px 28px',
+          padding: '28px',
           boxShadow: 'none',
           border: '1px solid var(--line)',
           display: 'flex',
@@ -37,81 +56,146 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
         <div>
           <div className="eyebrow">Experience evaluation</div>
           <h2 className="ptitle" style={{ fontSize: '1.35rem', margin: '4px 0 8px' }}>
-            System Usability Scale (SUS)
+            System Usability Scale (SUS) by Clue Category
           </h2>
           <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            Rate your agreement from 1 (Strongly disagree) to 5 (Strongly agree).
+            Rate your agreement from 1 (Strongly disagree) to 5 (Strongly agree) for each clue category.
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {SUS_QUESTIONS.map((q) => (
-            <div
-              key={q.key}
-              style={{
-                background: 'var(--sunken)',
-                border: '1px solid var(--line)',
-                padding: '12px 16px',
-                borderRadius: '12px'
-              }}
-            >
-              <div style={{ fontWeight: 500, fontSize: '0.88rem', color: 'var(--fg)', marginBottom: '8px', lineHeight: 1.4 }}>
-                {q.text}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
-                {[1, 2, 3, 4, 5].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    className="ibtn"
-                    aria-pressed={ratings[q.key] === num}
-                    onClick={() => setRatings({ ...ratings, [q.key]: num })}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+            gap: '14px'
+          }}
+        >
+          {CONDITION_CARDS.map((card) => {
+            const cardDone = isCardComplete(card.id);
+            const answeredInCard = SUS_QUESTIONS.filter((q) => ratings[card.id][q.key] !== undefined).length;
+
+            return (
+              <div
+                key={card.id}
+                style={{
+                  background: 'var(--sunken)',
+                  border: cardDone ? `1.5px solid ${card.accentColor}` : '1px solid var(--line)',
+                  borderRadius: '14px',
+                  padding: '16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  transition: 'border-color 0.15s ease'
+                }}
+              >
+                <div className="edge" style={{ borderBottom: '1px solid var(--line)', paddingBottom: '10px' }}>
+                  <div className="l" style={{ gap: '8px', alignItems: 'center' }}>
+                    <span
+                      style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '8px',
+                        background: 'var(--raised)',
+                        border: '1px solid var(--line)',
+                        display: 'grid',
+                        placeItems: 'center',
+                        color: card.accentColor
+                      }}
+                    >
+                      <Icon name={card.icon} size="sm" />
+                    </span>
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.95rem', color: 'var(--ink)' }}>{card.title}</div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>{card.subtitle}</div>
+                    </div>
+                  </div>
+                  <span
+                    className="meta"
                     style={{
-                      width: '100%',
-                      height: '38px',
-                      borderRadius: '8px',
-                      fontWeight: 600,
-                      fontSize: '0.9rem',
-                      background: ratings[q.key] === num ? 'var(--raised)' : 'var(--sunken)',
-                      color: ratings[q.key] === num ? 'var(--ink)' : 'var(--muted)',
-                      border: ratings[q.key] === num ? '1.5px solid var(--ink)' : '1px solid var(--line)',
-                      cursor: 'pointer',
-                      transition: 'all 0.12s ease'
+                      fontFamily: 'var(--f-mono)',
+                      fontSize: '0.76rem',
+                      color: cardDone ? card.accentColor : 'var(--faint)'
                     }}
                   >
-                    {num}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+                    {answeredInCard} / {SUS_QUESTIONS.length}
+                  </span>
+                </div>
 
-          <div style={{ marginTop: '4px' }}>
-            <label className="lbl" style={{ display: 'block', marginBottom: '6px' }}>
-              Additional comments (optional)
-            </label>
-            <textarea
-              rows={3}
-              value={comments}
-              onChange={(e) => setComments(e.target.value)}
-              placeholder="Any observations or feedback on the clues or interface..."
-              style={{
-                width: '100%',
-                background: 'var(--sunken)',
-                border: '1px solid var(--line)',
-                borderRadius: '10px',
-                padding: '10px 12px',
-                color: 'var(--ink)',
-                fontSize: '0.88rem',
-                resize: 'vertical'
-              }}
-            />
-          </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {SUS_QUESTIONS.map((q) => {
+                    const selected = ratings[card.id][q.key];
+                    return (
+                      <div
+                        key={q.key}
+                        style={{
+                          background: 'var(--panel)',
+                          border: '1px solid var(--line)',
+                          padding: '10px 12px',
+                          borderRadius: '10px'
+                        }}
+                      >
+                        <div style={{ fontWeight: 500, fontSize: '0.8rem', color: 'var(--fg)', marginBottom: '8px', lineHeight: 1.4 }}>
+                          {q.text}
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' }}>
+                          {[1, 2, 3, 4, 5].map((num) => (
+                            <button
+                              key={num}
+                              type="button"
+                              className="ibtn"
+                              aria-pressed={selected === num}
+                              onClick={() => setRating(card.id, q.key, num)}
+                              style={{
+                                width: '100%',
+                                height: '34px',
+                                borderRadius: '7px',
+                                fontWeight: 600,
+                                fontSize: '0.84rem',
+                                background: selected === num ? 'var(--raised)' : 'var(--sunken)',
+                                color: selected === num ? 'var(--ink)' : 'var(--muted)',
+                                border: selected === num ? `1.5px solid ${card.accentColor}` : '1px solid var(--line)',
+                                cursor: 'pointer',
+                                transition: 'all 0.12s ease'
+                              }}
+                            >
+                              {num}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ marginTop: '4px' }}>
+          <label className="lbl" style={{ display: 'block', marginBottom: '6px' }}>
+            Additional comments (optional)
+          </label>
+          <textarea
+            rows={3}
+            value={comments}
+            onChange={(e) => setComments(e.target.value)}
+            placeholder="Which clue category (Static, Animated, or Mixed) worked best or worst for you, and why?"
+            style={{
+              width: '100%',
+              background: 'var(--sunken)',
+              border: '1px solid var(--line)',
+              borderRadius: '10px',
+              padding: '10px 12px',
+              color: 'var(--ink)',
+              fontSize: '0.88rem',
+              resize: 'vertical'
+            }}
+          />
         </div>
 
         <div className="edge" style={{ borderTop: '1px solid var(--line)', paddingTop: '16px' }}>
-          <div className="l">
-            {onBack ? (
+          <div className="l" style={{ gap: '12px', alignItems: 'center' }}>
+            {onBack && (
               <button
                 type="button"
                 className="ibtn tb"
@@ -128,11 +212,10 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                 <Icon name="i-arrow-left" size="sm" />
                 <span>Back</span>
               </button>
-            ) : (
-              <div className="meta" style={{ fontSize: '0.82rem' }}>
-                1: Strongly disagree · 5: Strongly agree
-              </div>
             )}
+            <div className="meta" style={{ fontSize: '0.82rem' }}>
+              1: Strongly disagree · 5: Strongly agree
+            </div>
           </div>
           <div className="r">
             <button
@@ -151,7 +234,7 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                 cursor: !isComplete ? 'default' : 'pointer'
               }}
             >
-              <span>Finish study</span>
+              <span>Complete Study</span>
               <Icon name="i-check" />
             </button>
           </div>

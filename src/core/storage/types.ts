@@ -20,11 +20,17 @@ export interface TrialData {
   hintJourneys?: HintJourneySummary[];
 }
 
+export type ConditionSurveyMap<T> = Partial<Record<ProblemCondition, T>>;
+
 export interface SurveyRatings {
   mentalEffort?: number;
+  mentalEffortByCondition?: ConditionSurveyMap<number>;
   tlx?: Record<string, number>;
+  tlxByCondition?: ConditionSurveyMap<Record<string, number>>;
   agency?: Record<string, number>;
+  agencyByCondition?: ConditionSurveyMap<Record<string, number>>;
   sus?: Record<string, number>;
+  susByCondition?: ConditionSurveyMap<Record<string, number>>;
   comments?: string;
 }
 

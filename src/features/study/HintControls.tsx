@@ -26,17 +26,20 @@ export const HintControls: React.FC<HintControlsProps> = ({
   onNext,
   onSpeedChange
 }) => {
+  const atLast = view >= totalHints - 1;
+  const nextLabel = atLast ? 'Last hint' : `Hint ${view + 2}`;
+
   return (
     <div className="hint-ctrl" data-aoi="hint-controls" style={{ marginTop: 'auto', paddingTop: '12px' }}>
-      <div className="seg-btns" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      <div className="seg-btns" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <button
           type="button"
           className="ibtn tb"
           onClick={onPrev}
           disabled={view === 0}
-          aria-label="Previous clue"
-          title="Previous clue"
-          style={{ width: '32px', height: '32px', padding: 0, borderRadius: '7px', justifyContent: 'center' }}
+          aria-label="Previous hint"
+          title="Previous hint"
+          style={{ minWidth: '36px', height: '36px', padding: '0 10px', borderRadius: '8px', justifyContent: 'center' }}
         >
           <Icon name="i-prev" size="sm" />
         </button>
@@ -45,7 +48,7 @@ export const HintControls: React.FC<HintControlsProps> = ({
           type="button"
           className="ibtn tb"
           onClick={onTogglePause}
-          style={{ minWidth: '82px', height: '32px', padding: '0 12px', borderRadius: '7px', justifyContent: 'center' }}
+          style={{ minWidth: '88px', height: '36px', padding: '0 12px', borderRadius: '8px', justifyContent: 'center' }}
         >
           <Icon name={paused ? 'i-play' : 'i-pause'} size="sm" />
           <span>{paused ? 'Play' : 'Pause'}</span>
@@ -58,7 +61,7 @@ export const HintControls: React.FC<HintControlsProps> = ({
             onClick={onReplay}
             aria-label="Replay transformation"
             title="Replay transformation"
-            style={{ width: '32px', height: '32px', padding: 0, borderRadius: '7px', justifyContent: 'center' }}
+            style={{ minWidth: '36px', height: '36px', padding: '0 10px', borderRadius: '8px', justifyContent: 'center' }}
           >
             <Icon name="i-replay" size="sm" />
           </button>
@@ -66,13 +69,14 @@ export const HintControls: React.FC<HintControlsProps> = ({
 
         <button
           type="button"
-          className="ibtn tb"
+          className="ibtn tb primary"
           onClick={onNext}
-          disabled={view >= totalHints - 1}
-          aria-label="Next clue"
-          title="Next clue"
-          style={{ width: '32px', height: '32px', padding: 0, borderRadius: '7px', justifyContent: 'center' }}
+          disabled={atLast}
+          aria-label={atLast ? 'This is the last hint' : `Go to hint ${view + 2}`}
+          title={atLast ? 'Last hint' : 'Skip to next hint'}
+          style={{ minWidth: '108px', height: '36px', padding: '0 12px', borderRadius: '8px', justifyContent: 'center', whiteSpace: 'nowrap' }}
         >
+          <span>{nextLabel}</span>
           <Icon name="i-next" size="sm" />
         </button>
       </div>

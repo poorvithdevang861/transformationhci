@@ -8,7 +8,7 @@ var SETS = [
     dir: "img/set1/",
     specs: [
       "Problem 1: A=(ellipse,diamond), C=(circle,heart), transform1=(fill(empty),fill(yellow))",
-      "Problem 2: A=(heart,star), C=(circle,diamond), transform1=(scale_down,shear_vertical)",
+      "Problem 2: A=(heart,star), C=(circle,diamond), transform1=(rotate_counterclockwise,shear_horizontal)",
       "Problem 3: A=(circle,triangle), C=(star,hexagon), transform1=(fill(blue),fill(green))",
       "Problem 4: A=(rectangle,pentagon), C=(triangle,plus), transform1=(reflect,scale_down)",
       "Problem 5: A=(hexagon,plus), C=(star,rectangle), transform1=(shear_vertical,shear_horizontal)",

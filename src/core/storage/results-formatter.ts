@@ -103,13 +103,22 @@ export function formatSessionResultsTxt(s: ExperimentSession): string {
   if (s.survey && Object.keys(s.survey).length > 0) {
     lines.push('3. POST-STUDY SURVEY RATINGS');
     lines.push(subSep);
-    if (s.survey.tlx) {
+    if (s.survey.mentalEffortByCondition) {
+      lines.push('  Mental Effort (by condition): ' + JSON.stringify(s.survey.mentalEffortByCondition));
+    }
+    if (s.survey.tlxByCondition) {
+      lines.push('  NASA-TLX (by condition): ' + JSON.stringify(s.survey.tlxByCondition));
+    } else if (s.survey.tlx) {
       lines.push('  NASA-TLX: ' + JSON.stringify(s.survey.tlx));
     }
-    if (s.survey.agency) {
+    if (s.survey.agencyByCondition) {
+      lines.push('  Agency (by condition): ' + JSON.stringify(s.survey.agencyByCondition));
+    } else if (s.survey.agency) {
       lines.push('  Agency: ' + JSON.stringify(s.survey.agency));
     }
-    if (s.survey.sus) {
+    if (s.survey.susByCondition) {
+      lines.push('  SUS (by condition): ' + JSON.stringify(s.survey.susByCondition));
+    } else if (s.survey.sus) {
       lines.push('  SUS: ' + JSON.stringify(s.survey.sus));
     }
     if (s.survey.comments) {
