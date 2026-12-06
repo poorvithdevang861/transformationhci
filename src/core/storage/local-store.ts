@@ -2,6 +2,7 @@ import { ExperimentSession, StudyConfig } from './types';
 
 const SESSIONS_KEY = 'ta-sessions-v2';
 const CONFIG_KEY = 'ta-config';
+const RESET_FLAG_KEY = 'ta-records-reset-20261206';
 
 export const DEFAULT_CONFIG: StudyConfig = {
   mainSet: 1,
@@ -14,7 +15,21 @@ export const DEFAULT_CONFIG: StudyConfig = {
 };
 
 export class LocalStore {
+  private static ensureCleanReset() {
+    if (typeof window === 'undefined') return;
+    try {
+      if (!localStorage.getItem(RESET_FLAG_KEY)) {
+        ['ta-sessions-v2', 'ta_sessions', 'ta_results', 'sessions', 'ta-last-pid-idx'].forEach((k) => {
+          localStorage.removeItem(k);
+        });
+        fetch('/api/clear-sessions', { method: 'POST' }).catch(() => {});
+        localStorage.setItem(RESET_FLAG_KEY, '1');
+      }
+    } catch {}
+  }
+
   public static getSessions(): ExperimentSession[] {
+    this.ensureCleanReset();
     try {
       const data = localStorage.getItem(SESSIONS_KEY);
       return data ? JSON.parse(data) : [];
@@ -79,7 +94,7 @@ export class LocalStore {
   }
 
   public static clearAllSessions() {
-    ['ta-sessions-v2', 'ta_sessions', 'ta_results', 'sessions'].forEach((k) => {
+    ['ta-sessions-v2', 'ta_sessions', 'ta_results', 'sessions', 'ta-last-pid-idx'].forEach((k) => {
       try {
         localStorage.removeItem(k);
       } catch {}

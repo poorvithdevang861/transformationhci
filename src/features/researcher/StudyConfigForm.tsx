@@ -61,7 +61,7 @@ export const StudyConfigForm: React.FC<StudyConfigFormProps> = ({ config, onSave
         <div className="l meta">{savedMessage ? 'Settings saved successfully!' : 'Applies to new study sessions'}</div>
         <div className="r">
           <button type="button" className="ibtn tb" onClick={handleReset}>
-            <Icon name="i-restart" />
+            <Icon name="i-replay" size="sm" />
             Defaults
           </button>
           <button type="button" className="ibtn tb primary" onClick={handleSave}>
