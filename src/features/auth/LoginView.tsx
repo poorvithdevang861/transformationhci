@@ -83,7 +83,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
               borderRadius: '8px',
               border: username === 'Admin' ? '1px solid var(--accent)' : '1px solid var(--line)',
               background: username === 'Admin' ? 'var(--raised)' : 'transparent',
-              color: 'var(--fg)',
+              color: 'var(--ink)',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
@@ -107,7 +107,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
               borderRadius: '8px',
               border: username === 'User' ? '1px solid var(--accent)' : '1px solid var(--line)',
               background: username === 'User' ? 'var(--raised)' : 'transparent',
-              color: 'var(--fg)',
+              color: 'var(--ink)',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
@@ -133,7 +133,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                 borderRadius: '10px',
                 background: 'rgba(239, 68, 68, 0.12)',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: 'var(--danger)',
+                color: 'var(--bad)',
                 fontSize: '0.84rem',
                 display: 'flex',
                 alignItems: 'center',
@@ -169,9 +169,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                   border: '1px solid var(--line)',
                   borderRadius: '10px',
                   padding: '0 12px 0 38px',
-                  fontFamily: 'var(--f-sans)',
+                  fontFamily: 'var(--f-body)',
                   fontSize: '0.92rem',
-                  color: 'var(--fg)',
+                  color: 'var(--ink)',
                   outline: 'none'
                 }}
               />
@@ -215,9 +215,9 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                   border: '1px solid var(--line)',
                   borderRadius: '10px',
                   padding: '0 12px 0 38px',
-                  fontFamily: 'var(--f-sans)',
+                  fontFamily: 'var(--f-body)',
                   fontSize: '0.92rem',
-                  color: 'var(--fg)',
+                  color: 'var(--ink)',
                   outline: 'none'
                 }}
               />
