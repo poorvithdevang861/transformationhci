@@ -58,14 +58,9 @@ export const InteractiveSessionPlayer: React.FC<InteractiveSessionPlayerProps> =
       b['fig-C'] = { x: 260, y: 70, w: 105, h: 105, key: 'fig-C', name: 'Figure C', color: '#ff9800', tag: '[Orange]' };
       b['fig-D'] = { x: 375, y: 70, w: 105, h: 105, key: 'fig-D', name: 'Figure D (Target ?)', color: '#facc15', tag: '[Yellow]' };
 
-      b['choose-d'] = { x: 25, y: 220, w: 460, h: 170, key: 'choose-d', name: 'Answer Choices Area', color: '#eab308', tag: '[Yellow]' };
-      b['option-1'] = { x: 35, y: 255, w: 98, h: 110, key: 'option-1', name: 'Option 1', color: '#a855f7', tag: '[Purple]' };
-      b['option-2'] = { x: 148, y: 255, w: 98, h: 110, key: 'option-2', name: 'Option 2', color: '#a855f7', tag: '[Purple]' };
-      b['option-3'] = { x: 261, y: 255, w: 98, h: 110, key: 'option-3', name: 'Option 3', color: '#a855f7', tag: '[Purple]' };
-      b['option-4'] = { x: 374, y: 255, w: 98, h: 110, key: 'option-4', name: 'Option 4', color: '#a855f7', tag: '[Purple]' };
+      b['choose-d'] = { x: 25, y: 220, w: 460, h: 170, key: 'choose-d', name: 'Answer Choices Area', color: '#a855f7', tag: '[Purple]' };
 
       b['hint-panel'] = { x: 520, y: 30, w: 320, h: 360, key: 'hint-panel', name: 'Hint Panel', color: '#22c55e', tag: '[Green]' };
-      b['hint-controls'] = { x: 535, y: 310, w: 290, h: 60, key: 'hint-controls', name: 'Hint Controls', color: '#10b981', tag: '[Teal]' };
     }
 
     return b;

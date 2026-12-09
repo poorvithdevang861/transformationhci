@@ -1,7 +1,21 @@
 import { AoiMetric, GazePoint, Fixation, BoundaryRect } from '../gaze/types';
 import { GazeJourneyEvent, HintJourneySummary } from '../gaze/journey-types';
+import { UploadedProblem } from '../geometry/hint-builder';
 
 export type ProblemCondition = 'static' | 'animated' | 'mixed';
+
+export interface UploadedProblemSet {
+  id: string;
+  name: string;
+  questionsFileName?: string;
+  answersFileName?: string;
+  createdAt: string;
+  updatedAt: string;
+  problems: UploadedProblem[];
+  warnings: string[];
+  questionsText: string;
+  answersText: string;
+}
 
 export interface TrialData {
   idx: number;
@@ -42,6 +56,7 @@ export interface StudyConfig {
   hintWindows: number[];
   animSeconds: number;
   feedback: boolean;
+  activeProblemSetId?: string | null;
 }
 
 export interface ExperimentSession {

@@ -2,6 +2,11 @@ import React from 'react';
 import { ProblemSpec, HintItem, shapeOps } from '../../core/geometry/spec-parser';
 import { SHAPES } from '../../core/geometry/shapes';
 import { paramsAt, paramsWith, xform, ease } from '../../core/geometry/interpolator';
+import {
+  UploadedProblem,
+  buildPanelShapes,
+  netScale,
+} from '../../core/geometry/hint-builder';
 import { Icon } from '../../components/common/Icon';
 
 interface AnimatedHintStageProps {
@@ -9,16 +14,89 @@ interface AnimatedHintStageProps {
   hints: HintItem[];
   viewIndex: number;
   progress: number;
+  uploadedProblem?: UploadedProblem;
 }
 
 export const AnimatedHintStage: React.FC<AnimatedHintStageProps> = ({
   spec,
   hints,
   viewIndex,
-  progress
+  progress,
+  uploadedProblem
 }) => {
   const g = ease(progress);
   const currentHint = hints[viewIndex];
+
+  if (uploadedProblem) {
+    const N = uploadedProblem.transforms.length;
+    // Animate step `viewIndex` simultaneously for all shapes in the problem (N = 3 or 4)
+    const p = Math.min(N, viewIndex + Math.min(1, Math.max(0, progress)));
+    const animatedShapes = buildPanelShapes(uploadedProblem.A, uploadedProblem.transforms, p);
+    const goalShapes = buildPanelShapes(uploadedProblem.A, uploadedProblem.transforms, N);
+    const netScales = uploadedProblem.A.map((_, i) => netScale(uploadedProblem.transforms, i));
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <div
+          className="hint-stage"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+            alignItems: 'center',
+            gap: '12px',
+            minHeight: '150px',
+          }}
+        >
+          <div className="hfig" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+            <svg className="box" viewBox="0 0 152 152" role="img" aria-label="Figure A, animated transformation">
+              <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" />
+              {animatedShapes.map((s, idx) => (
+                <path
+                  key={idx}
+                  d={s.d}
+                  transform={s.transform}
+                  fill={s.fill}
+                  stroke="#111"
+                  strokeWidth={s.strokeWidth}
+                  strokeLinejoin="round"
+                />
+              ))}
+            </svg>
+            <span className="flab">Figure A</span>
+          </div>
+
+          <Icon name="i-arrow" style={{ color: 'var(--faint)', flex: 'none' }} />
+
+          <div className="hfig goal" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+            <svg className="box" viewBox="0 0 152 152" role="img" aria-label="Goal Figure B">
+              <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" />
+              {goalShapes.map((s, idx) => (
+                <path
+                  key={idx}
+                  d={s.d}
+                  transform={s.transform}
+                  fill={s.fill}
+                  stroke="#111"
+                  strokeWidth={s.strokeWidth}
+                  strokeLinejoin="round"
+                />
+              ))}
+            </svg>
+            <span className="flab">Goal Figure B</span>
+          </div>
+        </div>
+        <div className="meta" style={{ fontSize: '0.76rem', textAlign: 'center' }}>
+          Net size A → B:{' '}
+          {netScales.map((v, i) => (
+            <span key={i}>
+              {i > 0 ? ', ' : ''}
+              <b>shape {i + 1} ×{v.toFixed(2)}</b>
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const renderAnimatedSlot = (slot: 0 | 1) => {
     const ops = shapeOps(spec, slot);
@@ -94,7 +172,6 @@ export const AnimatedHintStage: React.FC<AnimatedHintStageProps> = ({
   return (
     <div
       className="hint-stage"
-      data-aoi="hint-stage"
       style={{
         display: 'grid',
         gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',

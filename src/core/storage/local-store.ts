@@ -1,7 +1,8 @@
-import { ExperimentSession, StudyConfig } from './types';
+import { ExperimentSession, StudyConfig, UploadedProblemSet } from './types';
 
 const SESSIONS_KEY = 'ta-sessions-v2';
 const CONFIG_KEY = 'ta-config';
+const PROBLEM_SETS_KEY = 'ta-problem-sets-v1';
 const RESET_FLAG_KEY = 'ta-records-reset-20261206';
 
 export const DEFAULT_CONFIG: StudyConfig = {
@@ -11,7 +12,8 @@ export const DEFAULT_CONFIG: StudyConfig = {
   transferQuestions: [1, 3, 4, 9],
   hintWindows: [20, 20, 20, 20],
   animSeconds: 1.6,
-  feedback: true
+  feedback: true,
+  activeProblemSetId: null
 };
 
 export class LocalStore {
@@ -112,5 +114,38 @@ export class LocalStore {
 
   public static saveConfig(cfg: StudyConfig) {
     localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+  }
+
+  public static getProblemSets(): UploadedProblemSet[] {
+    try {
+      const data = localStorage.getItem(PROBLEM_SETS_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  public static saveProblemSet(set: UploadedProblemSet) {
+    const list = this.getProblemSets();
+    const idx = list.findIndex((s) => s.id === set.id);
+    if (idx >= 0) {
+      list[idx] = set;
+    } else {
+      list.unshift(set);
+    }
+    list.sort((a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime());
+    localStorage.setItem(PROBLEM_SETS_KEY, JSON.stringify(list));
+  }
+
+  public static replaceProblemSets(sets: UploadedProblemSet[]) {
+    const sorted = [...sets].sort(
+      (a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime()
+    );
+    localStorage.setItem(PROBLEM_SETS_KEY, JSON.stringify(sorted));
+  }
+
+  public static deleteProblemSet(id: string) {
+    const list = this.getProblemSets().filter((s) => s.id !== id);
+    localStorage.setItem(PROBLEM_SETS_KEY, JSON.stringify(list));
   }
 }

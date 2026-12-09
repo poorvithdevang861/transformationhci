@@ -48,7 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => {
-            if (currentUser) onNavigate('study');
+            if (currentUser) onNavigate(isAdmin ? 'researcher' : 'study');
           }}
           style={{
             border: 0,
@@ -86,18 +86,9 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="r" style={{ gap: '8px' }}>
         {statusChip}
 
-        {/* Admin Navigation Options */}
+        {/* Admin Navigation Options (Results & Analytics only — no Study view for Researcher) */}
         {isAdmin && (
           <>
-            <button
-              type="button"
-              className={`ibtn tb ${currentView === 'study' ? 'primary' : ''}`}
-              onClick={() => onNavigate('study')}
-              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
-            >
-              <Icon name="i-book-open" size="sm" />
-              <span>Study</span>
-            </button>
             <button
               type="button"
               className={`ibtn tb ${currentView === 'researcher' ? 'primary' : ''}`}

@@ -30,7 +30,7 @@ export const HintControls: React.FC<HintControlsProps> = ({
   const nextLabel = atLast ? 'Last hint' : `Hint ${view + 2}`;
 
   return (
-    <div className="hint-ctrl" data-aoi="hint-controls" style={{ marginTop: 'auto', paddingTop: '12px' }}>
+    <div className="hint-ctrl" style={{ marginTop: 'auto', paddingTop: '12px' }}>
       <div className="seg-btns" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <button
           type="button"

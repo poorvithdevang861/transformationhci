@@ -670,22 +670,9 @@ dialog::backdrop {
 .show-mapped-boundaries [data-aoi="choose-d"],
 .show-mapped-boundaries .choose,
 .boundary-choose-d {
-  outline: 2px solid #eab308 !important;
+  outline: 2px solid #a855f7 !important;
   outline-offset: 3px !important;
   border-radius: 12px !important;
-  position: relative;
-}
-
-.show-mapped-boundaries [data-aoi="option-1"],
-.show-mapped-boundaries [data-aoi="option-2"],
-.show-mapped-boundaries [data-aoi="option-3"],
-.show-mapped-boundaries [data-aoi="option-4"],
-.show-mapped-boundaries [data-aoi^="option-"],
-.show-mapped-boundaries .opts4 .cell,
-.boundary-option {
-  outline: 2px solid #a855f7 !important;
-  outline-offset: 2px !important;
-  border-radius: 10px !important;
   position: relative;
 }
 

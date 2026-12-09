@@ -4,21 +4,85 @@ import { ProblemSet, sheetUrl } from '../../core/geometry/problems';
 import { SHAPES } from '../../core/geometry/shapes';
 import { params, paramsAt, xform } from '../../core/geometry/interpolator';
 import { NONE_OP } from '../../core/geometry/operations';
+import { UploadedProblem, buildPanelShapes } from '../../core/geometry/hint-builder';
 
 interface PuzzleFiguresProps {
   spec: ProblemSpec;
   condition?: 'static' | 'animated' | 'mixed';
   set?: ProblemSet;
   problemIdx?: number;
+  uploadedProblem?: UploadedProblem;
 }
 
 export const PuzzleFigures: React.FC<PuzzleFiguresProps> = ({
   spec,
   condition = 'animated',
   set,
-  problemIdx = 0
+  problemIdx = 0,
+  uploadedProblem
 }) => {
   const letters = ['A', 'B', 'C', 'D'] as const;
+
+  // Uploaded problem set mode: render A, B, C, D using exact hint-builder matrix math
+  if (uploadedProblem) {
+    const N = uploadedProblem.transforms.length;
+    const panels = [
+      buildPanelShapes(uploadedProblem.A, uploadedProblem.transforms, 0),
+      buildPanelShapes(uploadedProblem.A, uploadedProblem.transforms, N),
+      buildPanelShapes(uploadedProblem.C, uploadedProblem.transforms, 0),
+      null,
+    ];
+
+    return (
+      <div className="figs-wrapper" style={{ marginBottom: '14px' }}>
+        <div
+          className="figs svg"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+            gap: '10px',
+          }}
+        >
+          {letters.map((letter, idx) => {
+            const isB = letter === 'B';
+            const isD = letter === 'D';
+            const shapes = panels[idx];
+            return (
+              <div
+                key={letter}
+                className={`cell fig ${isB ? 'target' : isD ? 'answer' : ''}`}
+                data-aoi={`fig-${letter}`}
+              >
+                <svg className="box" viewBox="0 0 152 152" role="img" aria-label={`Figure ${letter}`}>
+                  <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" strokeDasharray={isD ? '4 3' : undefined} />
+                  {shapes ? (
+                    shapes.map((s, sIdx) => (
+                      <path
+                        key={sIdx}
+                        d={s.d}
+                        transform={s.transform}
+                        fill={s.fill}
+                        stroke="#111"
+                        strokeWidth={s.strokeWidth}
+                        strokeLinejoin="round"
+                      />
+                    ))
+                  ) : (
+                    <text x="76" y="98" textAnchor="middle" fill="#111" fontSize="64">
+                      ?
+                    </text>
+                  )}
+                </svg>
+                <div className="cap">
+                  <b>{letter}</b>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   // Static mode: Displays original problem sheet top banner with aligned AOI boundaries
   if (condition === 'static' && set) {

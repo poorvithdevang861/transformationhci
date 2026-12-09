@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ExperimentSession, TrialData, ProblemCondition } from '../../core/storage/types';
 import { LocalStore } from '../../core/storage/local-store';
-import { saveResultsToServer } from '../../core/storage/api-client';
+import {
+  saveResultsToServer,
+  fetchProblemSetsFromServer,
+  fetchStudyConfigFromServer,
+} from '../../core/storage/api-client';
 import { gazeTracker } from '../../core/gaze/webgazer-service';
 import { journeyTracker } from '../../core/gaze/journey-tracker';
 import { SETS, curateParticipantSession, CuratedProblem } from '../../core/geometry/problems';
@@ -33,9 +37,22 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     onStepChange?.(step === 'welcome' || step === 'intro');
   }, [step, onStepChange]);
 
+  useEffect(() => {
+    fetchStudyConfigFromServer().then((serverCfg) => {
+      if (serverCfg) {
+        LocalStore.saveConfig({ ...LocalStore.getConfig(), ...serverCfg });
+      }
+    });
+    fetchProblemSetsFromServer().then((serverSets) => {
+      if (serverSets && serverSets.length > 0) {
+        LocalStore.replaceProblemSets(serverSets);
+      }
+    });
+  }, []);
+
   const config = LocalStore.getConfig();
   const mainQuestions = config.mainQuestions;
-  const curatedProblems = session?.curatedProblems as CuratedProblem[] | undefined;
+  const curatedProblems = session?.curatedProblems as (CuratedProblem & { uploadedProblem?: any })[] | undefined;
   const isCurated = Boolean(curatedProblems && curatedProblems.length > 0);
   const totalTrialsCount = isCurated && curatedProblems ? curatedProblems.length : mainQuestions.length;
 
@@ -45,14 +62,39 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     deviceType: string
   ) => {
     const res = await gazeTracker.connectCamera();
-    const curated = curateParticipantSession();
+    const latestConfig = LocalStore.getConfig();
+    const activeUploadedSet = latestConfig.activeProblemSetId
+      ? LocalStore.getProblemSets().find((s) => s.id === latestConfig.activeProblemSetId)
+      : null;
+
+    const curated = activeUploadedSet
+      ? activeUploadedSet.problems.map((p, idx) => ({
+          id: `uploaded-${p.id}`,
+          category: (mode === 'static'
+            ? 'static'
+            : mode === 'randomise'
+            ? idx % 2 === 0
+              ? 'animated'
+              : 'static'
+            : 'animated') as 'animated' | 'static' | 'mixed',
+          problemIdx: idx,
+          globalId: p.id,
+          title: `Problem ${p.id}`,
+          setIdx: 0,
+          sheetProblemIdx: idx,
+          spec: '',
+          answer: p.answer ?? 1,
+          uploadedProblem: p,
+        }))
+      : curateParticipantSession();
+
     const newSession: ExperimentSession = {
       id: pid,
       mode: mode || 'curated',
       createdAt: new Date().toISOString(),
       eyeTracking: res.camera,
       device: { type: deviceType, w: window.innerWidth, h: window.innerHeight, touch: 'ontouchstart' in window },
-      config,
+      config: latestConfig,
       curatedProblems: curated,
       trials: [],
       survey: {}
@@ -191,6 +233,7 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
           problemIdx={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].problemIdx : mainQuestions[trialIndex]}
           sheetProblemIdx={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].sheetProblemIdx : mainQuestions[trialIndex]}
           specString={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].spec : undefined}
+          uploadedProblem={isCurated && curatedProblems && curatedProblems[trialIndex] ? curatedProblems[trialIndex].uploadedProblem : undefined}
           trialNumber={trialIndex + 1}
           totalTrials={totalTrialsCount}
           condition={

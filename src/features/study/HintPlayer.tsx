@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ProblemSpec, hintsFor } from '../../core/geometry/spec-parser';
-import { opName, opSay } from '../../core/geometry/operations';
+import { opName, opSay, parseOp } from '../../core/geometry/operations';
+import { UploadedProblem, netScale } from '../../core/geometry/hint-builder';
 import { AnimatedHintStage } from './AnimatedHintStage';
 import { HintTimeline } from './HintTimeline';
 import { HintControls } from './HintControls';
@@ -11,6 +12,7 @@ interface HintPlayerProps {
   condition: 'static' | 'animated' | 'mixed';
   windows?: number[];
   animSeconds?: number;
+  uploadedProblem?: UploadedProblem;
   onHintsChanged?: (count: number) => void;
   onHintAction?: (action: 'reveal' | 'select' | 'prev' | 'next' | 'replay' | 'pause', hintIdx: number) => void;
 }
@@ -20,11 +22,12 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
   condition,
   windows = [20, 20, 20, 20],
   animSeconds = 1.6,
+  uploadedProblem,
   onHintsChanged,
   onHintAction
 }) => {
   const hints = hintsFor(spec);
-  const n = hints.length;
+  const n = uploadedProblem ? uploadedProblem.transforms.length : hints.length;
   const isAnimated = condition === 'animated';
   const hasAnimation = condition === 'animated' || condition === 'mixed';
 
@@ -34,7 +37,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
   const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [progress, setProgress] = useState(0);
-  const [elapsed, setElapsed] = useState<number[]>(() => hints.map(() => 0));
+  const [elapsed, setElapsed] = useState<number[]>(() => Array.from({ length: n }, () => 0));
 
   const lastTimeRef = useRef(performance.now());
   const rafRef = useRef<number | null>(null);
@@ -47,7 +50,24 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
     onHintsChanged?.(1);
   }, []);
 
-  // Main timing & animation tick (NO automatic clue switching; next clue shown ONLY on manual click)
+  // Auto-advance to the next clue when the current clue's timer completes
+  useEffect(() => {
+    if (paused || front < 0 || front >= n - 1) return;
+    const targetWin = getWindowMs(front);
+    if ((elapsed[front] || 0) >= targetWin) {
+      const nextFront = front + 1;
+      setFront(nextFront);
+      if (view === front) {
+        setView(nextFront);
+        setProgress(0);
+        holdRef.current = 250;
+      }
+      onHintsChanged?.(nextFront + 1);
+      onHintAction?.('reveal', nextFront);
+    }
+  }, [elapsed, front, paused, n, view]);
+
+  // Main timing & animation tick (auto-advances on timer expiry; manual Prev/Next/Timeline also supported)
   useEffect(() => {
     if (front < 0) return;
     lastTimeRef.current = performance.now();
@@ -142,7 +162,13 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
   const targetWin = getWindowMs(front);
   const curElapsed = elapsed[front] || 0;
   const remainingSec = Math.max(0, Math.ceil((targetWin - curElapsed) / 1000));
-  const sideName = curHint.slot === 0 ? 'Left shape' : 'Right shape';
+  const sideName = curHint ? (curHint.slot === 0 ? 'Left shape' : 'Right shape') : '';
+  const stepOps = uploadedProblem ? uploadedProblem.transforms[view] || [] : [];
+  const stepTitle = uploadedProblem
+    ? stepOps
+        .map((opStr, idx) => `Shape ${idx + 1}: ${opName(parseOp(opStr))}`)
+        .join(' · ')
+    : `${sideName} · ${opName(curHint.op)}`;
 
   return (
     <div
@@ -155,7 +181,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           <div className="eyebrow hstep">Clue {view + 1} of {n}</div>
           <div className="hname">
             <Icon name="i-bulb" size="sm" />
-            <span><b>{sideName}</b> · {opName(curHint.op)}</span>
+            <span>{uploadedProblem ? <b>Transform {view + 1}: </b> : <b>{sideName} · </b>}{uploadedProblem ? stepTitle : opName(curHint.op)}</span>
           </div>
         </div>
         <div
@@ -183,10 +209,10 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
       </div>
 
       {condition === 'animated' ? (
-        <AnimatedHintStage spec={spec} hints={hints} viewIndex={view} progress={progress} />
+        <AnimatedHintStage spec={spec} hints={hints} viewIndex={view} progress={progress} uploadedProblem={uploadedProblem} />
       ) : condition === 'mixed' ? (
         <div className="hint-mixed" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <AnimatedHintStage spec={spec} hints={hints} viewIndex={view} progress={progress} />
+          <AnimatedHintStage spec={spec} hints={hints} viewIndex={view} progress={progress} uploadedProblem={uploadedProblem} />
           <div
             className="hint-text"
             style={{
@@ -198,19 +224,45 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
             }}
           >
             <p className="hsay" style={{ margin: 0 }}>
-              <b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}
+              {uploadedProblem ? (
+                stepOps.map((opStr, idx) => (
+                  <span key={idx} style={{ display: 'block' }}>
+                    <b>Shape {idx + 1} ({uploadedProblem.A[idx]}):</b> {opSay(parseOp(opStr))}
+                  </span>
+                ))
+              ) : (
+                <><b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}</>
+              )}
             </p>
-            {curHint.step > 0 && (
+            {(uploadedProblem ? view > 0 : curHint.step > 0) && (
               <p className="hwhich meta" style={{ margin: '4px 0 0', fontSize: '0.74rem' }}>
-                Follows earlier transformation on this shape
+                Follows earlier transformation on these shapes
               </p>
             )}
           </div>
         </div>
       ) : (
         <div className="hint-text">
-          <p className="hsay"><b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}</p>
-          {curHint.step > 0 && <p className="hwhich meta">Follows earlier transformation on this shape</p>}
+          <p className="hsay">
+            {uploadedProblem ? (
+              stepOps.map((opStr, idx) => (
+                <span key={idx} style={{ display: 'block', marginBottom: '4px' }}>
+                  <b>Shape {idx + 1} ({uploadedProblem.A[idx]}):</b> {opSay(parseOp(opStr))}
+                </span>
+              ))
+            ) : (
+              <><b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}</>
+            )}
+          </p>
+          {(uploadedProblem ? view > 0 : curHint.step > 0) && (
+            <p className="hwhich meta">Follows earlier transformation on these shapes</p>
+          )}
+          {uploadedProblem && (
+            <p className="hwhich meta" style={{ marginTop: '6px' }}>
+              Net size A → B:{' '}
+              {uploadedProblem.A.map((_, i) => `shape ${i + 1} ×${netScale(uploadedProblem.transforms, i).toFixed(2)}`).join(', ')}
+            </p>
+          )}
         </div>
       )}
 

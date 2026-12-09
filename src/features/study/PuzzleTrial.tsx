@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { SETS } from '../../core/geometry/problems';
-import { parseSpec } from '../../core/geometry/spec-parser';
+import { parseSpec, ProblemSpec } from '../../core/geometry/spec-parser';
+import { UploadedProblem } from '../../core/geometry/hint-builder';
+import { parseOp } from '../../core/geometry/operations';
 import { PuzzleFigures } from './PuzzleFigures';
 import { CandidatePicker } from './CandidatePicker';
 import { HintPlayer } from './HintPlayer';
@@ -19,8 +21,24 @@ interface PuzzleTrialProps {
   sheetProblemIdx?: number;
   hintWindows?: number[];
   animSeconds?: number;
+  uploadedProblem?: UploadedProblem;
   onAnswerConfirmed: (choice: number, hintsUsed: number) => void;
   onExitStudy?: () => void;
+}
+
+function specFromUploaded(p: UploadedProblem): ProblemSpec {
+  const a0 = p.A[0] || 'circle';
+  const a1 = p.A[1] || a0;
+  const c0 = p.C[0] || 'circle';
+  const c1 = p.C[1] || c0;
+  return {
+    A: [a0, a1],
+    C: [c0, c1],
+    steps: p.transforms.map((row) => [
+      parseOp(row[0] || 'fill(empty)'),
+      parseOp(row[1] || row[0] || 'fill(empty)'),
+    ]),
+  };
 }
 
 export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
@@ -33,13 +51,14 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
   sheetProblemIdx,
   hintWindows = [20, 20, 20, 20],
   animSeconds = 1.6,
+  uploadedProblem,
   onAnswerConfirmed,
   onExitStudy
 }) => {
   const currentSet = SETS[setIdx] || SETS[0];
   const activeSheetProblemIdx = sheetProblemIdx !== undefined ? sheetProblemIdx : problemIdx;
   const specString = propSpecString || currentSet.specs[activeSheetProblemIdx] || currentSet.specs[0];
-  const spec = parseSpec(specString);
+  const spec = uploadedProblem ? specFromUploaded(uploadedProblem) : parseSpec(specString);
 
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
@@ -166,12 +185,14 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
             condition={condition}
             set={currentSet}
             problemIdx={activeSheetProblemIdx}
+            uploadedProblem={uploadedProblem}
           />
 
           <CandidatePicker
             set={currentSet}
             problemIdx={activeSheetProblemIdx}
             selectedOption={selectedOption}
+            uploadedProblem={uploadedProblem}
             onSelectOption={(num) => {
               setSelectedOption(num);
               journeyTracker.recordAnswerSelected(num);
@@ -205,6 +226,7 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
             condition={condition}
             windows={hintWindows}
             animSeconds={animSeconds}
+            uploadedProblem={uploadedProblem}
             onHintsChanged={setHintsUsed}
             onHintAction={(action, hintIdx) => {
               const hintNum = hintIdx + 1;

@@ -1,13 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { ExperimentSession, StudyConfig } from '../../core/storage/types';
+import { ExperimentSession, StudyConfig, UploadedProblemSet } from '../../core/storage/types';
 import { LocalStore } from '../../core/storage/local-store';
 import { KpiCards } from './KpiCards';
 import { ConditionTable } from './ConditionTable';
 import { SessionsTable } from './SessionsTable';
 import { StudyConfigForm } from './StudyConfigForm';
 import { HeatmapDialog } from './HeatmapDialog';
+import { ProblemSetManager } from './ProblemSetManager';
 import { exportGazeCsv, exportTrialsCsv, exportSessionsCsv } from '../../core/storage/csv-exporter';
-import { downloadBlob, fetchSessionsFromServer } from '../../core/storage/api-client';
+import {
+  downloadBlob,
+  fetchSessionsFromServer,
+  fetchProblemSetsFromServer,
+  saveProblemSetToServer,
+  deleteProblemSetFromServer,
+  fetchStudyConfigFromServer,
+  saveStudyConfigToServer,
+} from '../../core/storage/api-client';
 import { Icon } from '../../components/common/Icon';
 import { AppView } from '../../components/common/Header';
 
@@ -15,9 +24,13 @@ interface ResearcherDashboardProps {
   onNavigate?: (view: AppView) => void;
 }
 
+type ResearcherTab = 'results' | 'problems';
+
 export const ResearcherDashboard: React.FC<ResearcherDashboardProps> = () => {
+  const [activeTab, setActiveTab] = useState<ResearcherTab>('results');
   const [sessions, setSessions] = useState<ExperimentSession[]>([]);
   const [config, setConfig] = useState<StudyConfig>(() => LocalStore.getConfig());
+  const [problemSets, setProblemSets] = useState<UploadedProblemSet[]>(() => LocalStore.getProblemSets());
   const [inspectSession, setInspectSession] = useState<ExperimentSession | null>(null);
 
   useEffect(() => {
@@ -26,6 +39,19 @@ export const ResearcherDashboard: React.FC<ResearcherDashboardProps> = () => {
       if (serverSessions && serverSessions.length > 0) {
         serverSessions.forEach((s) => LocalStore.saveSession(s));
         setSessions(LocalStore.getSessions());
+      }
+    });
+    fetchProblemSetsFromServer().then((serverSets) => {
+      if (serverSets && serverSets.length > 0) {
+        LocalStore.replaceProblemSets(serverSets);
+        setProblemSets(LocalStore.getProblemSets());
+      }
+    });
+    fetchStudyConfigFromServer().then((serverCfg) => {
+      if (serverCfg) {
+        const merged = { ...LocalStore.getConfig(), ...serverCfg };
+        LocalStore.saveConfig(merged);
+        setConfig(merged);
       }
     });
   }, []);
@@ -40,6 +66,26 @@ export const ResearcherDashboard: React.FC<ResearcherDashboardProps> = () => {
   const handleSaveConfig = (newCfg: StudyConfig) => {
     LocalStore.saveConfig(newCfg);
     setConfig(newCfg);
+    saveStudyConfigToServer(newCfg);
+  };
+
+  const handleSaveProblemSet = (set: UploadedProblemSet) => {
+    LocalStore.saveProblemSet(set);
+    setProblemSets(LocalStore.getProblemSets());
+    saveProblemSetToServer(set);
+  };
+
+  const handleDeleteProblemSet = (id: string) => {
+    LocalStore.deleteProblemSet(id);
+    setProblemSets(LocalStore.getProblemSets());
+    deleteProblemSetFromServer(id);
+    if (config.activeProblemSetId === id) {
+      handleSaveConfig({ ...config, activeProblemSetId: null });
+    }
+  };
+
+  const handleActivateProblemSet = (id: string | null) => {
+    handleSaveConfig({ ...config, activeProblemSetId: id });
   };
 
   const handleExportJson = () => {
@@ -96,19 +142,52 @@ export const ResearcherDashboard: React.FC<ResearcherDashboardProps> = () => {
         </div>
       </div>
 
-      <KpiCards sessions={sessions} />
-
-      <div className="panel" style={{ marginTop: '16px' }}>
-        <div className="eyebrow">Analysis</div>
-        <h2 className="ptitle" style={{ marginBottom: '12px' }}>Performance by Hint Condition</h2>
-        <ConditionTable sessions={sessions} />
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', borderBottom: '1px solid var(--line)', paddingBottom: '10px' }}>
+        <button
+          type="button"
+          className={`ibtn tb ${activeTab === 'results' ? 'primary' : ''}`}
+          onClick={() => setActiveTab('results')}
+          style={{ borderRadius: '8px', padding: '0 14px', height: '36px' }}
+        >
+          <Icon name="i-chart" size="sm" />
+          <span>Results &amp; Sessions</span>
+        </button>
+        <button
+          type="button"
+          className={`ibtn tb ${activeTab === 'problems' ? 'primary' : ''}`}
+          onClick={() => setActiveTab('problems')}
+          style={{ borderRadius: '8px', padding: '0 14px', height: '36px' }}
+        >
+          <Icon name="i-upload" size="sm" />
+          <span>Problem Sets &amp; Hint Builder ({problemSets.length})</span>
+        </button>
       </div>
 
-      <SessionsTable sessions={sessions} onInspectSession={setInspectSession} onDeleteAll={handleDeleteAll} />
+      {activeTab === 'results' ? (
+        <>
+          <KpiCards sessions={sessions} />
 
-      <StudyConfigForm config={config} onSave={handleSaveConfig} />
+          <div className="panel" style={{ marginTop: '16px' }}>
+            <div className="eyebrow">Analysis</div>
+            <h2 className="ptitle" style={{ marginBottom: '12px' }}>Performance by Hint Condition</h2>
+            <ConditionTable sessions={sessions} />
+          </div>
 
-      <HeatmapDialog session={inspectSession} onClose={() => setInspectSession(null)} />
+          <SessionsTable sessions={sessions} onInspectSession={setInspectSession} onDeleteAll={handleDeleteAll} />
+
+          <StudyConfigForm config={config} problemSets={problemSets} onSave={handleSaveConfig} />
+
+          <HeatmapDialog session={inspectSession} onClose={() => setInspectSession(null)} />
+        </>
+      ) : (
+        <ProblemSetManager
+          problemSets={problemSets}
+          activeProblemSetId={config.activeProblemSetId}
+          onSaveProblemSet={handleSaveProblemSet}
+          onDeleteProblemSet={handleDeleteProblemSet}
+          onActivateProblemSet={handleActivateProblemSet}
+        />
+      )}
     </div>
   );
 };

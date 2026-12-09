@@ -1,4 +1,12 @@
 import { parseSpec, hintsFor } from './spec-parser';
+import {
+  UploadedProblem,
+  parseQuestionsAndAnswers,
+  DEFAULT_4_TRANSFORM_QUESTIONS_TXT,
+  DEFAULT_4_TRANSFORM_ANSWERS_TXT,
+  DEFAULT_3_TRANSFORM_QUESTIONS_TXT,
+  DEFAULT_3_TRANSFORM_ANSWERS_TXT,
+} from './hint-builder';
 
 export interface ProblemSet {
   name: string;
@@ -17,6 +25,7 @@ export interface CuratedProblem {
   sheetProblemIdx: number;
   spec: string;
   answer: number;
+  uploadedProblem?: UploadedProblem;
 }
 
 export const SETS: ProblemSet[] = [
@@ -144,15 +153,47 @@ export function shuffleArray<T>(array: T[]): T[] {
   return result;
 }
 
+const fourTransformParsed = parseQuestionsAndAnswers(
+  DEFAULT_4_TRANSFORM_QUESTIONS_TXT,
+  DEFAULT_4_TRANSFORM_ANSWERS_TXT
+).items;
+
+const threeTransformParsed = parseQuestionsAndAnswers(
+  DEFAULT_3_TRANSFORM_QUESTIONS_TXT,
+  DEFAULT_3_TRANSFORM_ANSWERS_TXT
+).items;
+
+export const DEFAULT_15_UPLOADED_PROBLEMS: UploadedProblem[] = [
+  ...fourTransformParsed.map((p, i) => ({ ...p, id: i + 1 })),
+  ...threeTransformParsed.map((p, i) => ({ ...p, id: fourTransformParsed.length + i + 1 })),
+];
+
 /**
- * Curates a 15-question experiment session:
- * 5 animated + 5 static + 5 mixed, all multi-transform, interleaved.
+ * Curates a 15-question experiment session from the new 15-problem bank:
+ * 10 four-transformation problems + 5 three-transformation problems,
+ * balanced across animated (5), static (5), and mixed (5) conditions and shuffled.
  */
 export function curateParticipantSession(): CuratedProblem[] {
-  const anim5 = sampleRandom(ANIMATED_BANK, 5);
-  const static5 = sampleRandom(STATIC_BANK, 5);
-  const mixed5 = sampleRandom(MIXED_BANK, 5);
-  return shuffleArray([...anim5, ...static5, ...mixed5]);
+  const conditions: ('animated' | 'static' | 'mixed')[] = shuffleArray([
+    'animated', 'animated', 'animated', 'animated', 'animated',
+    'static', 'static', 'static', 'static', 'static',
+    'mixed', 'mixed', 'mixed', 'mixed', 'mixed',
+  ]);
+
+  const curated: CuratedProblem[] = DEFAULT_15_UPLOADED_PROBLEMS.map((p, idx) => ({
+    id: `default-${p.id}`,
+    category: conditions[idx],
+    problemIdx: idx,
+    globalId: p.id,
+    title: `Problem ${p.id}`,
+    setIdx: 0,
+    sheetProblemIdx: idx,
+    spec: '',
+    answer: p.answer ?? 1,
+    uploadedProblem: p,
+  }));
+
+  return shuffleArray(curated);
 }
 
 export const SHEET = { W: 727, H: 723, OPT_X: [17, 199, 381, 563], OPT_Y: 378, S: 147, TOP_H: 290 };

@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
-import { StudyConfig } from '../../core/storage/types';
+import React, { useState, useEffect } from 'react';
+import { StudyConfig, UploadedProblemSet } from '../../core/storage/types';
 import { DEFAULT_CONFIG } from '../../core/storage/local-store';
 import { Icon } from '../../components/common/Icon';
 
 interface StudyConfigFormProps {
   config: StudyConfig;
+  problemSets?: UploadedProblemSet[];
   onSave: (cfg: StudyConfig) => void;
 }
 
-export const StudyConfigForm: React.FC<StudyConfigFormProps> = ({ config, onSave }) => {
+export const StudyConfigForm: React.FC<StudyConfigFormProps> = ({ config, problemSets = [], onSave }) => {
   const [cfg, setCfg] = useState<StudyConfig>({ ...config });
   const [savedMessage, setSavedMessage] = useState(false);
+
+  useEffect(() => {
+    setCfg({ ...config });
+  }, [config]);
 
   const handleSave = () => {
     onSave(cfg);
@@ -54,6 +59,31 @@ export const StudyConfigForm: React.FC<StudyConfigFormProps> = ({ config, onSave
             />
             Show immediate correct/incorrect feedback after each puzzle
           </label>
+        </div>
+
+        <div style={{ background: 'var(--sunken)', padding: '12px', borderRadius: '12px', gridColumn: '1 / -1' }}>
+          <label className="lbl" style={{ display: 'block', marginBottom: '6px' }}>
+            Active Study Problem Bank
+          </label>
+          <select
+            value={cfg.activeProblemSetId || ''}
+            onChange={(e) => setCfg({ ...cfg, activeProblemSetId: e.target.value || null })}
+            style={{
+              width: '100%',
+              background: 'var(--panel)',
+              border: '1px solid var(--line)',
+              borderRadius: '8px',
+              padding: '7px 10px',
+              color: 'var(--ink)',
+            }}
+          >
+            <option value="">Built-in Curated Study (Default)</option>
+            {problemSets.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.problems.length} problems)
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

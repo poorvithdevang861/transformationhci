@@ -36,10 +36,15 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [isStudyLanding, setIsStudyLanding] = useState(true);
 
-  // Strictly enforce user role restrictions: users cannot access researcher or analytics views
+  // Strictly enforce role restrictions:
+  // - users can only access 'study'
+  // - admins (researchers) only access 'researcher' or 'analytics'
   useEffect(() => {
     if (currentUser?.role === 'user' && currentView !== 'study') {
       setCurrentView('study');
+    } else if (currentUser?.role === 'admin' && currentView === 'study') {
+      setCurrentView('researcher');
+      setIsStudyLanding(false);
     }
   }, [currentUser, currentView]);
 
@@ -80,6 +85,7 @@ export const App: React.FC = () => {
           currentView={currentView}
           onNavigate={(view) => {
             if (currentUser?.role === 'user' && view !== 'study') return;
+            if (currentUser?.role === 'admin' && view === 'study') return;
             setCurrentView(view);
             if (view !== 'study') setIsStudyLanding(false);
           }}
@@ -94,10 +100,10 @@ export const App: React.FC = () => {
             <LoginView onLoginSuccess={handleLoginSuccess} />
           ) : (
             <>
-              {currentView === 'study' && (
+              {currentView === 'study' && currentUser.role === 'user' && (
                 <StudyContainer
                   onNavigate={(view) => {
-                    if (currentUser.role === 'admin') {
+                    if (currentUser.role !== 'user') {
                       setCurrentView(view);
                     }
                   }}
