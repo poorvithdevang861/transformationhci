@@ -1,0 +1,902 @@
+[
+  {
+    "id": 1,
+    "A": [
+      "pentagon",
+      "triangle"
+    ],
+    "C": [
+      "ellipse",
+      "diamond"
+    ],
+    "transforms": [
+      [
+        "scale_down",
+        "reflect"
+      ],
+      [
+        "reflect",
+        "rotate_clockwise"
+      ],
+      [
+        "rotate_counterclockwise",
+        "scale_down"
+      ],
+      [
+        "fill(red)",
+        "fill(blue)"
+      ]
+    ],
+    "answer": 2,
+    "netScaleA": [
+      0.78,
+      0.78
+    ],
+    "netScaleC": [
+      0.78,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#2f6bff",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#2f6bff",
+        "scaleFactor": 0.78
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "A": [
+      "star",
+      "ellipse"
+    ],
+    "C": [
+      "pentagon",
+      "triangle"
+    ],
+    "transforms": [
+      [
+        "rotate_clockwise",
+        "reflect"
+      ],
+      [
+        "reflect",
+        "scale_up"
+      ],
+      [
+        "scale_down",
+        "rotate_clockwise"
+      ],
+      [
+        "fill(red)",
+        "fill(yellow)"
+      ]
+    ],
+    "answer": 4,
+    "netScaleA": [
+      0.78,
+      1.44
+    ],
+    "netScaleC": [
+      0.78,
+      1.44
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 1.44
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 1.44
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "A": [
+      "pentagon",
+      "rectangle"
+    ],
+    "C": [
+      "star",
+      "arrow"
+    ],
+    "transforms": [
+      [
+        "scale_down",
+        "reflect"
+      ],
+      [
+        "reflect",
+        "rotate_clockwise"
+      ],
+      [
+        "rotate_counterclockwise",
+        "scale_down"
+      ],
+      [
+        "fill(empty)",
+        "fill(yellow)"
+      ]
+    ],
+    "answer": 2,
+    "netScaleA": [
+      0.78,
+      0.78
+    ],
+    "netScaleC": [
+      0.78,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 0.78
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "A": [
+      "hexagon",
+      "diamond"
+    ],
+    "C": [
+      "rectangle",
+      "arrow"
+    ],
+    "transforms": [
+      [
+        "scale_down",
+        "reflect"
+      ],
+      [
+        "reflect",
+        "rotate_clockwise"
+      ],
+      [
+        "rotate_counterclockwise",
+        "scale_down"
+      ],
+      [
+        "fill(empty)",
+        "fill(yellow)"
+      ]
+    ],
+    "answer": 2,
+    "netScaleA": [
+      0.78,
+      0.78
+    ],
+    "netScaleC": [
+      0.78,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 0.78
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "A": [
+      "star",
+      "diamond"
+    ],
+    "C": [
+      "rectangle",
+      "ellipse"
+    ],
+    "transforms": [
+      [
+        "reflect",
+        "scale_up"
+      ],
+      [
+        "rotate_clockwise",
+        "reflect"
+      ],
+      [
+        "scale_up",
+        "rotate_clockwise"
+      ],
+      [
+        "fill(yellow)",
+        "fill(green)"
+      ]
+    ],
+    "answer": 3,
+    "netScaleA": [
+      1.44,
+      1.44
+    ],
+    "netScaleC": [
+      1.44,
+      1.44
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 1.44
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#0a8a2a",
+        "scaleFactor": 1.44
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 1.44
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#0a8a2a",
+        "scaleFactor": 1.44
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "A": [
+      "triangle",
+      "star"
+    ],
+    "C": [
+      "arrow",
+      "pentagon"
+    ],
+    "transforms": [
+      [
+        "rotate_clockwise",
+        "reflect"
+      ],
+      [
+        "reflect",
+        "scale_up"
+      ],
+      [
+        "scale_up",
+        "rotate_clockwise"
+      ],
+      [
+        "fill(empty)",
+        "fill(red)"
+      ]
+    ],
+    "answer": 1,
+    "netScaleA": [
+      1.44,
+      1.44
+    ],
+    "netScaleC": [
+      1.44,
+      1.44
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          -1.44,
+          -1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 1.44
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 1.44
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          -1.44,
+          -1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 1.44
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 1.44
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "A": [
+      "rectangle",
+      "hexagon"
+    ],
+    "C": [
+      "arrow",
+      "diamond"
+    ],
+    "transforms": [
+      [
+        "rotate_counterclockwise",
+        "reflect"
+      ],
+      [
+        "scale_up",
+        "rotate_counterclockwise"
+      ],
+      [
+        "reflect",
+        "scale_down"
+      ],
+      [
+        "fill(yellow)",
+        "fill(empty)"
+      ]
+    ],
+    "answer": 3,
+    "netScaleA": [
+      1.44,
+      0.78
+    ],
+    "netScaleC": [
+      1.44,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 1.44
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          8.817456953860943e-17,
+          1.44,
+          1.44,
+          -8.817456953860943e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 1.44
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "A": [
+      "pentagon",
+      "arrow"
+    ],
+    "C": [
+      "ellipse",
+      "triangle"
+    ],
+    "transforms": [
+      [
+        "reflect",
+        "scale_down"
+      ],
+      [
+        "scale_down",
+        "rotate_clockwise"
+      ],
+      [
+        "rotate_clockwise",
+        "reflect"
+      ],
+      [
+        "fill(yellow)",
+        "fill(blue)"
+      ]
+    ],
+    "answer": 4,
+    "netScaleA": [
+      0.78,
+      0.78
+    ],
+    "netScaleC": [
+      0.78,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#2f6bff",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#ffe600",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#2f6bff",
+        "scaleFactor": 0.78
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "A": [
+      "arrow",
+      "triangle"
+    ],
+    "C": [
+      "pentagon",
+      "rectangle"
+    ],
+    "transforms": [
+      [
+        "rotate_counterclockwise",
+        "reflect"
+      ],
+      [
+        "reflect",
+        "scale_down"
+      ],
+      [
+        "scale_down",
+        "rotate_counterclockwise"
+      ],
+      [
+        "fill(red)",
+        "fill(empty)"
+      ]
+    ],
+    "answer": 1,
+    "netScaleA": [
+      0.78,
+      0.78
+    ],
+    "netScaleC": [
+      0.78,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#e02020",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "A": [
+      "hexagon",
+      "heart"
+    ],
+    "C": [
+      "ellipse",
+      "triangle"
+    ],
+    "transforms": [
+      [
+        "reflect",
+        "scale_down"
+      ],
+      [
+        "scale_down",
+        "rotate_counterclockwise"
+      ],
+      [
+        "rotate_counterclockwise",
+        "reflect"
+      ],
+      [
+        "fill(empty)",
+        "fill(blue)"
+      ]
+    ],
+    "answer": 1,
+    "netScaleA": [
+      0.78,
+      0.78
+    ],
+    "netScaleC": [
+      0.78,
+      0.78
+    ],
+    "finalB": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#2f6bff",
+        "scaleFactor": 0.78
+      }
+    ],
+    "finalD": [
+      {
+        "x": 38,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          -0.78,
+          -0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "none",
+        "scaleFactor": 0.78
+      },
+      {
+        "x": 114,
+        "y": 33.44,
+        "L": [
+          4.7761225166746774e-17,
+          0.78,
+          0.78,
+          -4.7761225166746774e-17
+        ],
+        "fill": "#2f6bff",
+        "scaleFactor": 0.78
+      }
+    ]
+  }
+]

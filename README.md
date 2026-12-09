@@ -125,3 +125,30 @@ python3 server.py [PORT]
 - Appends text summaries to `results.txt`.
 - Saves individual participant reports and raw JSON to `results/`.
 - Endpoint `/api/sessions` lists all saved sessions.
+
+
+---
+
+## 🧩 Mental Model Puzzle Generator & Acceptance Tests
+
+### Install & Build
+```bash
+npm install
+npm run build
+```
+
+### Generate Set 4T (10 problems, 4 steps) & Set 3T (5 problems, 3 steps)
+```bash
+npm run generate -- --seed 20261209
+```
+Outputs `questions.txt`, `answers.txt`, `parsed.json`, and `problem_1.png`–`problem_N.png` (`727×723`) into `generated/set_4t/` and `generated/set_3t/`.
+
+### Run Acceptance Tests (Tests 1–8)
+```bash
+npm test
+```
+
+### Start Server
+```bash
+python3 server.py
+```

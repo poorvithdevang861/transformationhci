@@ -21,8 +21,66 @@ DIST_DIR = os.path.join(WORKSPACE_DIR, "dist")
 RESULTS_FILE = os.path.join(WORKSPACE_DIR, "results.txt")
 RESULTS_DIR = os.path.join(WORKSPACE_DIR, "results")
 UPLOADS_DIR = os.path.join(WORKSPACE_DIR, "uploads")
+GENERATED_DIR = os.path.join(WORKSPACE_DIR, "generated")
 PROBLEM_SETS_FILE = os.path.join(UPLOADS_DIR, "problem_sets.json")
 STUDY_CONFIG_FILE = os.path.join(UPLOADS_DIR, "study_config.json")
+
+VALID_SHAPES = {
+    "circle", "ellipse", "triangle", "pentagon", "hexagon",
+    "diamond", "rectangle", "star", "plus", "arrow", "heart"
+}
+VALID_OPS = {
+    "scale_down", "scale_up", "rotate_clockwise", "rotate_counterclockwise",
+    "shear_horizontal", "shear_vertical", "reflect"
+}
+VALID_FILLS = {"red", "green", "yellow", "blue", "empty"}
+
+
+def _validate_problem_set_payload(payload):
+    errors = []
+    problems = payload.get("problems")
+    if not isinstance(problems, list) or len(problems) == 0:
+        return ["Batch must contain at least one valid problem."]
+    for idx, p in enumerate(problems):
+        line_num = idx + 1
+        a = p.get("A")
+        c = p.get("C")
+        tr = p.get("transforms")
+        ans = p.get("answer")
+        if not isinstance(a, list) or not isinstance(c, list) or len(a) == 0 or len(a) != len(c):
+            errors.append(f"Line {line_num}: A and C must have the same non-zero number of shapes.")
+            continue
+        for s in a + c:
+            if s not in VALID_SHAPES:
+                errors.append(f"Line {line_num}: Unknown shape '{s}'.")
+        if not isinstance(tr, list) or len(tr) == 0:
+            errors.append(f"Line {line_num}: Missing transformations.")
+        else:
+            for step_idx, step in enumerate(tr):
+                if not isinstance(step, list) or len(step) != len(a):
+                    errors.append(f"Line {line_num}: transform{step_idx + 1} must have {len(a)} operations.")
+                else:
+                    for op in step:
+                        if op.startswith("fill(") and op.endswith(")"):
+                            if op[5:-1] not in VALID_FILLS:
+                                errors.append(f"Line {line_num}: Unknown fill '{op}'.")
+                        elif op not in VALID_OPS:
+                            errors.append(f"Line {line_num}: Unknown operation '{op}'.")
+        if not isinstance(ans, int) or ans < 1 or ans > 4:
+            errors.append(f"Line {line_num}: Invalid answer '{ans}' (must be 1–4).")
+    return errors
+
+
+def _strip_solution_for_learner(problem):
+    """Strip answer, finalD, and C->D solution metadata so learner API never exposes solutions."""
+    return {
+        "id": problem.get("id"),
+        "A": problem.get("A"),
+        "C": problem.get("C"),
+        "aToBTransforms": problem.get("transforms"),
+        "netScaleA": problem.get("netScaleA"),
+        "finalB": problem.get("finalB"),
+    }
 
 os.makedirs(RESULTS_DIR, exist_ok=True)
 os.makedirs(UPLOADS_DIR, exist_ok=True)
@@ -71,6 +129,22 @@ class ExperimentServer(http.server.SimpleHTTPRequestHandler):
             sets = _read_json_file(PROBLEM_SETS_FILE, [])
             sets.sort(key=lambda s: s.get("updatedAt") or s.get("createdAt") or "", reverse=True)
             self._send_json(200, sets)
+        elif parsed.path == "/api/learner/problems":
+            # Learner-safe endpoint: never returns answer, finalD, or C->D solution metadata
+            cfg = _read_json_file(STUDY_CONFIG_FILE, {})
+            active_id = cfg.get("activeProblemSetId")
+            problems = []
+            if active_id:
+                sets = _read_json_file(PROBLEM_SETS_FILE, [])
+                match = next((s for s in sets if s.get("id") == active_id), None)
+                if match:
+                    problems = match.get("problems", [])
+            if not problems:
+                p4 = _read_json_file(os.path.join(GENERATED_DIR, "set_4t", "parsed.json"), [])
+                p3 = _read_json_file(os.path.join(GENERATED_DIR, "set_3t", "parsed.json"), [])
+                problems = p4 + p3
+            safe_list = [_strip_solution_for_learner(p) for p in problems]
+            self._send_json(200, {"problems": safe_list})
         elif parsed.path == "/api/study-config":
             cfg = _read_json_file(STUDY_CONFIG_FILE, {})
             self._send_json(200, cfg)
@@ -223,12 +297,42 @@ class ExperimentServer(http.server.SimpleHTTPRequestHandler):
                 if not sid:
                     self._send_json(400, {"ok": False, "error": "Missing set id"})
                     return
+                val_errors = _validate_problem_set_payload(new_set)
+                if val_errors:
+                    self._send_json(400, {"ok": False, "errors": val_errors})
+                    return
                 sets = _read_json_file(PROBLEM_SETS_FILE, [])
                 sets = [s for s in sets if s.get("id") != sid]
                 sets.insert(0, new_set)
                 _write_json_file(PROBLEM_SETS_FILE, sets)
                 print(f"[UPLOAD] Saved problem set '{new_set.get('name', sid)}' ({len(new_set.get('problems', []))} problems)")
                 self._send_json(200, {"ok": True, "set": new_set})
+            except Exception as e:
+                self._send_json(500, {"ok": False, "error": str(e)})
+        elif parsed.path == "/api/learner/grade":
+            content_length = int(self.headers.get("Content-Length", 0))
+            post_body = self.rfile.read(content_length)
+            try:
+                body = json.loads(post_body.decode("utf-8"))
+                pid = body.get("problemId")
+                choice = body.get("choice")
+                cfg = _read_json_file(STUDY_CONFIG_FILE, {})
+                active_id = cfg.get("activeProblemSetId")
+                problems = []
+                if active_id:
+                    sets = _read_json_file(PROBLEM_SETS_FILE, [])
+                    match = next((s for s in sets if s.get("id") == active_id), None)
+                    if match:
+                        problems = match.get("problems", [])
+                if not problems:
+                    p4 = _read_json_file(os.path.join(GENERATED_DIR, "set_4t", "parsed.json"), [])
+                    p3 = _read_json_file(os.path.join(GENERATED_DIR, "set_3t", "parsed.json"), [])
+                    problems = p4 + p3
+                target = next((p for p in problems if p.get("id") == pid), None)
+                if not target:
+                    self._send_json(404, {"ok": False, "error": "Problem not found"})
+                    return
+                self._send_json(200, {"ok": True, "correct": choice == target.get("answer")})
             except Exception as e:
                 self._send_json(500, {"ok": False, "error": str(e)})
         elif parsed.path == "/api/problem-sets/delete":

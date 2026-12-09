@@ -1,0 +1,5 @@
+Problem 1: A=(arrow,ellipse), C=(diamond,heart), transform1=(scale_up,reflect), transform2=(reflect,shear_horizontal), transform3=(fill(yellow),fill(green))
+Problem 2: A=(diamond,triangle), C=(heart,hexagon), transform1=(shear_vertical,scale_up), transform2=(scale_down,reflect), transform3=(fill(yellow),fill(empty))
+Problem 3: A=(arrow,pentagon), C=(hexagon,ellipse), transform1=(reflect,shear_horizontal), transform2=(rotate_clockwise,reflect), transform3=(fill(blue),fill(green))
+Problem 4: A=(hexagon,arrow), C=(star,pentagon), transform1=(scale_up,reflect), transform2=(reflect,shear_vertical), transform3=(fill(blue),fill(yellow))
+Problem 5: A=(hexagon,rectangle), C=(heart,ellipse), transform1=(scale_down,rotate_clockwise), transform2=(rotate_counterclockwise,reflect), transform3=(fill(green),fill(yellow))

@@ -142,9 +142,14 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
         clearInterval(progressInterval);
         if (!isMounted) return;
 
-        const avgTargetErr = targetErrors.length > 0
-          ? targetErrors.reduce((a, b) => a + b, 0) / targetErrors.length
-          : 65;
+        // Compute trimmed mean (drop top/bottom 20% outlier frames) for stable laptop webcam accuracy
+        let avgTargetErr = 65;
+        if (targetErrors.length > 0) {
+          const sorted = [...targetErrors].sort((a, b) => a - b);
+          const trim = Math.floor(sorted.length * 0.2);
+          const core = sorted.slice(trim, sorted.length - trim || sorted.length);
+          avgTargetErr = core.reduce((a, b) => a + b, 0) / core.length;
+        }
         recordedErrors.push(Math.round(avgTargetErr));
 
         if (idx + 1 < VALIDATION_POINTS.length) {

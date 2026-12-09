@@ -7,6 +7,7 @@ import {
   downloadProblemSheetPng,
   netScale,
   parseQuestionsAndAnswers,
+  runTransformationEngine,
   DEFAULT_4_TRANSFORM_QUESTIONS_TXT,
   DEFAULT_4_TRANSFORM_ANSWERS_TXT,
   DEFAULT_3_TRANSFORM_QUESTIONS_TXT,
@@ -88,6 +89,11 @@ const ProblemHintCard: React.FC<{
         problem.transforms[stepIdx].map((o, k) => `shape ${k + 1} ${o.replace(/_/g, ' ')}`).join(', ');
 
   const netScales = problem.A.map((_, i) => netScale(problem.transforms, i));
+  const engineTraceA = React.useMemo(() => runTransformationEngine(problem.A, problem.transforms), [problem]);
+  const engineTraceC = React.useMemo(() => runTransformationEngine(problem.C, problem.transforms), [problem]);
+  const finalMatchVerified =
+    engineTraceA.every((t, i) => Math.abs(t.accumulatedScale - netScales[i]) < 1e-6) &&
+    engineTraceC.every((t, i) => Math.abs(t.accumulatedScale - netScales[i]) < 1e-6);
 
   return (
     <div
@@ -146,10 +152,14 @@ const ProblemHintCard: React.FC<{
           {netScales.map((v, i) => (
             <span key={i}>
               {i > 0 ? ', ' : ''}
-              <strong style={{ color: 'var(--ink)' }}>shape {i + 1} ×{v.toFixed(2)}</strong>
+              <strong style={{ color: 'var(--ink)' }}>shape {i + 1} {v.toFixed(4)}×</strong>
             </span>
           ))}
-          . Apply the same steps to C.
+          {finalMatchVerified && (
+            <span style={{ marginLeft: '10px', color: 'var(--ok, #17703a)', fontWeight: 600 }}>
+              ✓ Final state verified
+            </span>
+          )}
         </div>
       </div>
 
@@ -228,10 +238,13 @@ export const ProblemSetManager: React.FC<ProblemSetManagerProps> = ({
     const id = `set_${Date.now()}`;
     const cleanName = name.trim() || qFileName?.replace(/\.txt$/i, '') || `Uploaded Set ${problemSets.length + 1}`;
 
-    if (items.length === 0) {
+    if (items.length === 0 || warnings.length > 0) {
       setStatusMsg({
         type: 'bad',
-        lines: warnings.length ? warnings : ['No valid problems could be parsed from the questions file.'],
+        lines: [
+          'Validation failed — batch was NOT saved (no partial JSON written):',
+          ...(warnings.length ? warnings : ['No valid problems could be parsed from the questions file.']),
+        ],
       });
       return;
     }

@@ -178,10 +178,10 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
     >
       <div className="hint-head" style={{ marginBottom: '10px' }}>
         <div>
-          <div className="eyebrow hstep">Clue {view + 1} of {n}</div>
+          <div className="eyebrow hstep">Step {view + 1} of {n}</div>
           <div className="hname">
             <Icon name="i-bulb" size="sm" />
-            <span>{uploadedProblem ? <b>Transform {view + 1}: </b> : <b>{sideName} · </b>}{uploadedProblem ? stepTitle : opName(curHint.op)}</span>
+            <span>{uploadedProblem ? stepTitle.replace(/ · /g, ' | ') : `${sideName} · ${opName(curHint.op)}`}</span>
           </div>
         </div>
         <div
@@ -260,7 +260,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           {uploadedProblem && (
             <p className="hwhich meta" style={{ marginTop: '6px' }}>
               Net size A → B:{' '}
-              {uploadedProblem.A.map((_, i) => `shape ${i + 1} ×${netScale(uploadedProblem.transforms, i).toFixed(2)}`).join(', ')}
+              {uploadedProblem.A.map((_, i) => `Shape ${i + 1}: ${netScale(uploadedProblem.transforms, i).toFixed(4)}×`).join(' | ')}
             </p>
           )}
         </div>

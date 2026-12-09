@@ -89,8 +89,8 @@ export const AnimatedHintStage: React.FC<AnimatedHintStageProps> = ({
           Net size A → B:{' '}
           {netScales.map((v, i) => (
             <span key={i}>
-              {i > 0 ? ', ' : ''}
-              <b>shape {i + 1} ×{v.toFixed(2)}</b>
+              {i > 0 ? ' | ' : ''}
+              <b>Shape {i + 1}: {v.toFixed(4)}×</b>
             </span>
           ))}
         </div>

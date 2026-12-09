@@ -17,6 +17,8 @@ class WebGazerService {
   private mouseHandler: ((e: MouseEvent) => void) | null = null;
   private dotEl: HTMLDivElement | null = null;
   private showDot = false;
+  private smoothedX: number | null = null;
+  private smoothedY: number | null = null;
 
   public async connectCamera(): Promise<{ camera: boolean; message: string }> {
     try {
@@ -27,7 +29,7 @@ class WebGazerService {
       wg.params.showVideoPreview = false;
       wg.params.showGazeDot = false;
       if (typeof wg.saveDataAcrossSessions === 'function') wg.saveDataAcrossSessions(false);
-      if (typeof wg.setRegression === 'function') wg.setRegression('ridge');
+      if (typeof wg.setRegression === 'function') wg.setRegression('weightedRidge');
       if (typeof wg.applyKalmanFilter === 'function') wg.applyKalmanFilter(true);
       wg.setGazeListener((data: any) => {
         if (!data) return;
@@ -97,7 +99,22 @@ class WebGazerService {
     return () => this.activeGazeListeners.delete(cb);
   }
 
-  private emitGaze(x: number, y: number) {
+  private emitGaze(rawX: number, rawY: number) {
+    let x = rawX;
+    let y = rawY;
+    if (!this.isMouseFallback) {
+      if (this.smoothedX === null || this.smoothedY === null) {
+        this.smoothedX = rawX;
+        this.smoothedY = rawY;
+      } else {
+        const alpha = 0.35;
+        this.smoothedX = alpha * rawX + (1 - alpha) * this.smoothedX;
+        this.smoothedY = alpha * rawY + (1 - alpha) * this.smoothedY;
+      }
+      x = this.smoothedX;
+      y = this.smoothedY;
+    }
+
     if (this.showDot) this.updateDot(x, y);
     this.activeGazeListeners.forEach((fn) => fn({ x, y }));
 
@@ -185,6 +202,13 @@ class WebGazerService {
       const wg = (window as unknown as { webgazer?: any }).webgazer;
       if (wg && typeof wg.recordScreenPosition === 'function') {
         wg.recordScreenPosition(x, y, 'click');
+        // Record 2 additional micro-samples while user fixates on the dot for denser eye-patch training
+        setTimeout(() => {
+          try { wg.recordScreenPosition(x, y, 'click'); } catch {}
+        }, 40);
+        setTimeout(() => {
+          try { wg.recordScreenPosition(x, y, 'click'); } catch {}
+        }, 80);
       }
     } catch (e) {
       console.warn('Error recording calibration point to WebGazer:', e);
@@ -192,6 +216,8 @@ class WebGazerService {
   }
 
   public clearCalibration() {
+    this.smoothedX = null;
+    this.smoothedY = null;
     try {
       const wg = (window as unknown as { webgazer?: any }).webgazer;
       if (wg && typeof wg.clearData === 'function') {

@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "server": "python3 server.py"
+    "server": "python3 server.py",
+    "generate": "node scripts/generate-sets.mjs",
+    "test": "node scripts/acceptance-tests.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
