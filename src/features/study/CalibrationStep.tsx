@@ -54,13 +54,8 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
   const [valProgress, setValProgress] = useState(0);
   const [accuracyReport, setAccuracyReport] = useState<AccuracyReport | null>(null);
 
-  // Live active AOI state (only updated on boundary transitions)
-  const [activeAoi, setActiveAoi] = useState<string | null>(null);
-
   const containerRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<HTMLDivElement>(null);
   const latestGazeRef = useRef<{ x: number; y: number } | null>(null);
-  const currentAoiRef = useRef<string | null>(null);
 
   const isWebcam = gazeTracker.isActive;
   const isFallback = gazeTracker.isFallback;
@@ -70,41 +65,16 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
-  // Subscribe to live gaze stream - updates refs and DOM directly without triggering component re-renders
+  // Subscribe to live gaze stream
   useEffect(() => {
     const unsub = gazeTracker.subscribe((pt) => {
       latestGazeRef.current = pt;
-
-      // Update cursor position directly via DOM ref for 60fps performance
-      if (dotRef.current && containerRef.current) {
-        const cRect = containerRef.current.getBoundingClientRect();
-        const relX = pt.x - cRect.left;
-        const relY = pt.y - cRect.top;
-
-        if (relX >= 0 && relX <= cRect.width && relY >= 0 && relY <= cRect.height) {
-          dotRef.current.style.display = 'block';
-          dotRef.current.style.left = `${relX}px`;
-          dotRef.current.style.top = `${relY}px`;
-        } else {
-          dotRef.current.style.display = 'none';
-        }
-      }
-
-      // Check AOI transition with boundary memoization
-      if (phase === 'verified') {
-        const el = document.elementFromPoint(pt.x, pt.y);
-        const aoiKey = el?.closest('[data-test-aoi]')?.getAttribute('data-test-aoi') || null;
-        if (aoiKey !== currentAoiRef.current) {
-          currentAoiRef.current = aoiKey;
-          setActiveAoi(aoiKey);
-        }
-      }
     });
 
     return () => {
       unsub();
     };
-  }, [phase]);
+  }, []);
 
   const handlePointClick = (pt: CalibPoint, e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -250,7 +220,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                 ? 'Fixate on each target and click 5 times'
                 : phase === 'verifying'
                 ? 'Hold gaze on target crosshair'
-                : 'Shift gaze between regions to test tracking'}
+                : 'Calibration complete — ready to begin'}
             </span>
           </div>
 
@@ -336,7 +306,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
             </span>
             <span style={{ color: 'var(--line-strong)' }}>›</span>
             <span style={{ color: phase === 'verified' ? 'var(--ok)' : 'var(--muted)', fontWeight: phase === 'verified' ? 600 : 400 }}>
-              3. Live Test
+              3. Ready
             </span>
           </div>
         </div>
@@ -513,199 +483,68 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
             </div>
           )}
 
-          {/* Phase 3: Verified - Live AOI Verification Arena */}
+          {/* Phase 3: Verified - Clean Calibration Summary (no fixation/AOI cards) */}
           {phase === 'verified' && accuracyReport && (
-            <div style={{ position: 'relative', width: '100%', height: '100%', padding: '8px 12px', boxSizing: 'border-box' }}>
-              {/* Summary Bar */}
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '14px',
+                padding: '24px',
+                textAlign: 'center',
+                boxSizing: 'border-box',
+              }}
+            >
               <div
                 style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
+                  display: 'inline-flex',
                   alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '999px',
                   background: 'var(--panel)',
-                  padding: '5px 10px',
-                  borderRadius: '6px',
                   border: '1px solid var(--line)',
-                  marginBottom: '8px'
+                  color:
+                    accuracyReport.rating === 'optimal'
+                      ? 'var(--ok)'
+                      : accuracyReport.rating === 'adequate'
+                      ? 'var(--ink)'
+                      : 'var(--hint)',
+                  fontSize: '0.84rem',
+                  fontFamily: 'var(--f-mono)',
+                  fontWeight: 600,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      padding: '2px 6px',
-                      borderRadius: '4px',
-                      background: 'var(--sunken)',
-                      border: '1px solid var(--line)',
-                      color:
-                        accuracyReport.rating === 'optimal'
-                          ? 'var(--ok)'
-                          : accuracyReport.rating === 'adequate'
-                          ? 'var(--ink)'
-                          : 'var(--hint)',
-                      fontSize: '0.72rem',
-                      fontFamily: 'var(--f-mono)',
-                      fontWeight: 500
-                    }}
-                  >
-                    <Icon name="i-check" size="sm" />
-                    <span>
-                      {accuracyReport.rating === 'optimal'
-                        ? 'Optimal Accuracy'
-                        : accuracyReport.rating === 'adequate'
-                        ? 'Adequate Accuracy'
-                        : 'Recalibrate Recommended'}
-                    </span>
-                  </span>
-
-                  <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
-                    Mean Error: <span style={{ color: 'var(--ink)', fontFamily: 'var(--f-mono)' }}>{accuracyReport.meanErrorPx} px</span> ({accuracyReport.visualAngleDeg}°) · Precision: <span style={{ color: 'var(--ink)', fontFamily: 'var(--f-mono)' }}>{accuracyReport.accuracyPct}%</span>
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Fixation:</span>
-                  <span
-                    style={{
-                      fontFamily: 'var(--f-mono)',
-                      fontSize: '0.72rem',
-                      color: activeAoi ? 'var(--ok)' : 'var(--muted)'
-                    }}
-                  >
-                    {activeAoi ? activeAoi : 'Outside AOI'}
-                  </span>
-                </div>
+                <Icon name="i-check" size="sm" />
+                <span>
+                  {accuracyReport.rating === 'optimal'
+                    ? 'Optimal Accuracy'
+                    : accuracyReport.rating === 'adequate'
+                    ? 'Adequate Accuracy'
+                    : 'Recalibrate Recommended'}
+                </span>
               </div>
 
-              <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginBottom: '6px' }}>
-                Live Gaze Check — look at any of the 4 regions below to verify tracking before starting:
+              <div style={{ fontSize: '0.92rem', color: 'var(--muted)' }}>
+                Mean Error:{' '}
+                <strong style={{ color: 'var(--ink)', fontFamily: 'var(--f-mono)' }}>
+                  {accuracyReport.meanErrorPx} px
+                </strong>{' '}
+                ({accuracyReport.visualAngleDeg}°) · Precision:{' '}
+                <strong style={{ color: 'var(--ink)', fontFamily: 'var(--f-mono)' }}>
+                  {accuracyReport.accuracyPct}%
+                </strong>
               </div>
 
-              {/* 4 AOI Cards */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, 1fr)',
-                  gridTemplateRows: 'repeat(2, 1fr)',
-                  gap: '8px',
-                  height: 'calc(100% - 66px)'
-                }}
-              >
-                <div
-                  data-test-aoi="Figure A"
-                  style={{
-                    borderRadius: '6px',
-                    border: `1px solid ${activeAoi === 'Figure A' ? 'var(--ok)' : 'var(--line)'}`,
-                    background: activeAoi === 'Figure A' ? 'var(--raised)' : 'var(--sunken)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    transition: 'border-color 0.12s ease, background 0.12s ease'
-                  }}
-                >
-                  <Icon name="i-triangle" size="md" style={{ color: activeAoi === 'Figure A' ? 'var(--ok)' : 'var(--muted)' }} />
-                  <div>
-                    <div style={{ fontWeight: 500, fontSize: '0.82rem', color: 'var(--ink)' }}>
-                      Figure A
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                      Source Analog
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  data-test-aoi="Figure B"
-                  style={{
-                    borderRadius: '6px',
-                    border: `1px solid ${activeAoi === 'Figure B' ? 'var(--ok)' : 'var(--line)'}`,
-                    background: activeAoi === 'Figure B' ? 'var(--raised)' : 'var(--sunken)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    transition: 'border-color 0.12s ease, background 0.12s ease'
-                  }}
-                >
-                  <Icon name="i-square" size="md" style={{ color: activeAoi === 'Figure B' ? 'var(--ok)' : 'var(--muted)' }} />
-                  <div>
-                    <div style={{ fontWeight: 500, fontSize: '0.82rem', color: 'var(--ink)' }}>
-                      Figure B
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                      Transformation Target
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  data-test-aoi="Hint Panel"
-                  style={{
-                    borderRadius: '6px',
-                    border: `1px solid ${activeAoi === 'Hint Panel' ? 'var(--ok)' : 'var(--line)'}`,
-                    background: activeAoi === 'Hint Panel' ? 'var(--raised)' : 'var(--sunken)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    transition: 'border-color 0.12s ease, background 0.12s ease'
-                  }}
-                >
-                  <Icon name="i-bulb" size="md" style={{ color: activeAoi === 'Hint Panel' ? 'var(--ok)' : 'var(--muted)' }} />
-                  <div>
-                    <div style={{ fontWeight: 500, fontSize: '0.82rem', color: 'var(--ink)' }}>
-                      Hint Panel
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                      Clues &amp; Animation
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  data-test-aoi="Answer Options"
-                  style={{
-                    borderRadius: '6px',
-                    border: `1px solid ${activeAoi === 'Answer Options' ? 'var(--ok)' : 'var(--line)'}`,
-                    background: activeAoi === 'Answer Options' ? 'var(--raised)' : 'var(--sunken)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '10px',
-                    transition: 'border-color 0.12s ease, background 0.12s ease'
-                  }}
-                >
-                  <Icon name="i-layout-grid" size="md" style={{ color: activeAoi === 'Answer Options' ? 'var(--ok)' : 'var(--muted)' }} />
-                  <div>
-                    <div style={{ fontWeight: 500, fontSize: '0.82rem', color: 'var(--ink)' }}>
-                      Answer Options
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                      Candidates (1–4)
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Real-time gaze pointer indicator directly manipulated via ref */}
-              <div
-                ref={dotRef}
-                style={{
-                  position: 'absolute',
-                  display: 'none',
-                  transform: 'translate(-50%, -50%)',
-                  width: '12px',
-                  height: '12px',
-                  borderRadius: '50%',
-                  background: 'var(--accent)',
-                  border: '2px solid #ffffff',
-                  pointerEvents: 'none',
-                  zIndex: 99
-                }}
-              />
+              <p style={{ margin: 0, maxWidth: '460px', fontSize: '0.82rem', color: 'var(--muted)' }}>
+                {accuracyReport.rating === 'recalibrate'
+                  ? 'Try keeping your head steady with even front lighting and recalibrating, or continue to the study.'
+                  : 'Eye-tracking calibration is complete. Click Begin Study whenever you are ready.'}
+              </p>
             </div>
           )}
         </div>

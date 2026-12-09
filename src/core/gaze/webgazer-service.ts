@@ -26,12 +26,19 @@ class WebGazerService {
 
       wg.params.showVideoPreview = false;
       wg.params.showGazeDot = false;
+      if (typeof wg.saveDataAcrossSessions === 'function') wg.saveDataAcrossSessions(false);
+      if (typeof wg.setRegression === 'function') wg.setRegression('ridge');
+      if (typeof wg.applyKalmanFilter === 'function') wg.applyKalmanFilter(true);
       wg.setGazeListener((data: any) => {
         if (!data) return;
         this.emitGaze(data.x, data.y);
       });
 
       await wg.begin();
+
+      // Clear any stale session data and disable implicit mouse-move training so only explicit calibration clicks train the model
+      if (typeof wg.clearData === 'function') wg.clearData();
+      if (typeof wg.removeMouseEventListeners === 'function') wg.removeMouseEventListeners();
 
       // Explicitly turn off video preview and face boxes so they never obscure questions
       if (typeof wg.showVideoPreview === 'function') wg.showVideoPreview(false);
