@@ -150,18 +150,21 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
       const progressInterval = setInterval(() => {
         if (!isMounted) return;
         const elapsed = performance.now() - start;
-        const pct = Math.min(100, Math.round((elapsed / 1100) * 100));
+        const pct = Math.min(100, Math.round((elapsed / 1300) * 100));
         setValProgress(pct);
 
-        const currentGaze = latestGazeRef.current;
-        if (currentGaze && containerRef.current) {
-          const cRect = containerRef.current.getBoundingClientRect();
-          const targetScreenX = cRect.left + (target.x / 100) * cRect.width;
-          const targetScreenY = cRect.top + (target.y / 100) * cRect.height;
-          const dist = Math.sqrt(
-            Math.pow(currentGaze.x - targetScreenX, 2) + Math.pow(currentGaze.y - targetScreenY, 2)
-          );
-          targetErrors.push(dist);
+        // Allow 350ms for saccade + WebGazer smoothing to settle before sampling error
+        if (elapsed >= 350) {
+          const currentGaze = latestGazeRef.current;
+          if (currentGaze && containerRef.current) {
+            const cRect = containerRef.current.getBoundingClientRect();
+            const targetScreenX = cRect.left + (target.x / 100) * cRect.width;
+            const targetScreenY = cRect.top + (target.y / 100) * cRect.height;
+            const dist = Math.sqrt(
+              Math.pow(currentGaze.x - targetScreenX, 2) + Math.pow(currentGaze.y - targetScreenY, 2)
+            );
+            targetErrors.push(dist);
+          }
         }
       }, 60);
 
@@ -171,20 +174,20 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
 
         const avgTargetErr = targetErrors.length > 0
           ? targetErrors.reduce((a, b) => a + b, 0) / targetErrors.length
-          : 45;
+          : 65;
         recordedErrors.push(Math.round(avgTargetErr));
 
         if (idx + 1 < VALIDATION_POINTS.length) {
           runTarget(idx + 1);
         } else {
-          // Validation complete
+          // Validation complete (realistic webcam WebGazer thresholds)
           const totalAvg = Math.round(recordedErrors.reduce((a, b) => a + b, 0) / recordedErrors.length);
           const visualAngle = Number((totalAvg / 38).toFixed(1));
-          const accuracyPct = Math.max(50, Math.min(98, Math.round(100 - (totalAvg / 300) * 100)));
+          const accuracyPct = Math.max(45, Math.min(98, Math.round(100 - (totalAvg / 380) * 100)));
 
           let rating: 'optimal' | 'adequate' | 'recalibrate' = 'optimal';
-          if (totalAvg > 95) rating = 'recalibrate';
-          else if (totalAvg > 65) rating = 'adequate';
+          if (totalAvg > 190) rating = 'recalibrate';
+          else if (totalAvg > 115) rating = 'adequate';
 
           setAccuracyReport({
             meanErrorPx: totalAvg,
@@ -194,7 +197,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
           });
           setPhase('verified');
         }
-      }, 1150);
+      }, 1350);
     };
 
     runTarget(0);
@@ -576,6 +579,10 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                 </div>
               </div>
 
+              <div style={{ fontSize: '0.75rem', color: 'var(--muted)', marginBottom: '6px' }}>
+                Live Gaze Check — look at any of the 4 regions below to verify tracking before starting:
+              </div>
+
               {/* 4 AOI Cards */}
               <div
                 style={{
@@ -583,7 +590,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                   gridTemplateColumns: 'repeat(2, 1fr)',
                   gridTemplateRows: 'repeat(2, 1fr)',
                   gap: '8px',
-                  height: 'calc(100% - 42px)'
+                  height: 'calc(100% - 66px)'
                 }}
               >
                 <div
@@ -650,10 +657,10 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                   <Icon name="i-bulb" size="md" style={{ color: activeAoi === 'Hint Panel' ? 'var(--ok)' : 'var(--muted)' }} />
                   <div>
                     <div style={{ fontWeight: 500, fontSize: '0.82rem', color: 'var(--ink)' }}>
-                      Hint Controls
+                      Hint Panel
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--muted)' }}>
-                      Clues Panel
+                      Clues &amp; Animation
                     </div>
                   </div>
                 </div>
