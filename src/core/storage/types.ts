@@ -1,4 +1,4 @@
-import { AoiMetric, GazePoint, Fixation, BoundaryRect } from '../gaze/types';
+import { AoiMetric, GazePoint, Fixation, BoundaryRect, GazeQualityStats } from '../gaze/types';
 import { GazeJourneyEvent, HintJourneySummary } from '../gaze/journey-types';
 import { UploadedProblem } from '../geometry/hint-builder';
 
@@ -32,6 +32,7 @@ export interface TrialData {
   boundaries?: Record<string, BoundaryRect>;
   journeyEvents?: GazeJourneyEvent[];
   hintJourneys?: HintJourneySummary[];
+  gazeQuality?: GazeQualityStats;
 }
 
 export type ConditionSurveyMap<T> = Partial<Record<ProblemCondition, T>>;

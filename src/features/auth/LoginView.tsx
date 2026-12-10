@@ -12,11 +12,11 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    const res = AuthService.login(username, password);
+    const res = await AuthService.loginAsync(username, password);
     if (res.success && res.user) {
       onLoginSuccess(res.user);
     } else {

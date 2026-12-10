@@ -1,4 +1,5 @@
 import { ExperimentSession, StudyConfig, UploadedProblemSet } from './types';
+import { callApi } from './transport';
 
 const SESSIONS_KEY = 'ta-sessions-v2';
 const CONFIG_KEY = 'ta-config';
@@ -24,7 +25,7 @@ export class LocalStore {
         ['ta-sessions-v2', 'ta_sessions', 'ta_results', 'sessions', 'ta-last-pid-idx'].forEach((k) => {
           localStorage.removeItem(k);
         });
-        fetch('/api/clear-sessions', { method: 'POST' }).catch(() => {});
+        callApi('clearSessions').catch(() => {});
         localStorage.setItem(RESET_FLAG_KEY, '1');
       }
     } catch {}
@@ -101,7 +102,7 @@ export class LocalStore {
         localStorage.removeItem(k);
       } catch {}
     });
-    fetch('/api/clear-sessions', { method: 'POST' }).catch(() => {});
+    callApi('clearSessions').catch(() => {});
   }
 
   public static getConfig(): StudyConfig {

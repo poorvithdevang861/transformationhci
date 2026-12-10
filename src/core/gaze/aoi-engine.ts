@@ -1,4 +1,5 @@
 import { GazePoint, Fixation, AoiMetric, BoundaryRect } from './types';
+import { AoiRect, OUTSIDE } from './aoi-classifier';
 
 export const AOI_COLOR_MAP: Record<string, { color: string; name: string; tag: string }> = {
   figA: { color: '#ff4055', name: 'Figure A', tag: '[Red]' },
@@ -105,4 +106,27 @@ export function extractDomBoundaries(rootElement: HTMLElement | null): Record<st
   });
 
   return boundaries;
+}
+
+const AOI_SELECTOR = [
+  '[data-aoi]',
+  '.fig-static-a', '.fig-static-b', '.fig-static-c', '.fig-static-d',
+  '.choose', '.opts4', '.hpanel', '.hint-player'
+].join(',');
+
+/**
+ * Live viewport-space rectangles of every defined boundary, using the SAME key mapping as
+ * getElementAoiKey / extractDomBoundaries, so gaze assignment and the boundaries shown to the
+ * researcher can never disagree.
+ */
+export function collectAoiRects(): AoiRect[] {
+  const rects: AoiRect[] = [];
+  document.querySelectorAll(AOI_SELECTOR).forEach((el) => {
+    const key = getElementAoiKey(el);
+    if (key === OUTSIDE || key === 'other') return;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    rects.push({ key, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+  });
+  return rects;
 }

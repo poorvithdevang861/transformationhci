@@ -161,7 +161,8 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
       fixations: gazeRes.fixations,
       boundaries: gazeRes.boundaries,
       journeyEvents: journeyRes.events,
-      hintJourneys: journeyRes.hintJourneys
+      hintJourneys: journeyRes.hintJourneys,
+      gazeQuality: gazeRes.gazeQuality
     };
 
     const updatedTrials = [...session.trials, trial];

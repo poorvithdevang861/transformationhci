@@ -187,6 +187,16 @@ export const HeatmapDialog: React.FC<HeatmapDialogProps> = ({ session, onClose }
 
         <div style={{ minWidth: 0 }}>
           <AoiBreakdown metrics={currentTrial?.aoi ?? null} />
+          {currentTrial?.gazeQuality && (
+            <div style={{ marginTop: '10px', fontSize: '0.78rem', color: 'var(--muted)', padding: '8px 10px', background: 'var(--sunken)', borderRadius: '8px', border: '1px solid var(--line)' }}>
+              <div>
+                Samples: {currentTrial.samples ? currentTrial.samples.length : 'fixations only'} · {currentTrial.gazeQuality.sampleRateHz} Hz
+              </div>
+              <div>
+                Boundary snap: {currentTrial.gazeQuality.snappedPct}% of samples (±{currentTrial.gazeQuality.aoiTolerancePx}px)
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </Modal>

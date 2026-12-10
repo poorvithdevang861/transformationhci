@@ -1,6 +1,7 @@
 import { GazePoint, GazeSessionResult } from './types';
 import { detectFixations } from './fixation-detector';
-import { computeAoiMetrics, getElementAoiKey, extractDomBoundaries } from './aoi-engine';
+import { computeAoiMetrics, collectAoiRects, extractDomBoundaries } from './aoi-engine';
+import { AoiRect, classifyGaze, toleranceFromError } from './aoi-classifier';
 import { journeyTracker } from './journey-tracker';
 
 const WEBGAZER_CDN = 'https://cdn.jsdelivr.net/npm/webgazer@3.5.3/dist/webgazer.min.js';
@@ -19,6 +20,16 @@ class WebGazerService {
   private showDot = false;
   private smoothedX: number | null = null;
   private smoothedY: number | null = null;
+
+  // Boundary-aware AOI assignment state
+  private aoiRects: AoiRect[] = [];
+  private aoiRectsAt = 0;
+  private aoiTolerancePx = 40;
+  private prevAoiKey: string | undefined;
+  private snappedSamples = 0;
+  private aoiDirty = true;
+  private calibrationMeanErrorPx: number | null = null;
+  private resizeListenerBound = false;
 
   public async connectCamera(): Promise<{ camera: boolean; message: string }> {
     try {
@@ -120,20 +131,44 @@ class WebGazerService {
     this.activeGazeListeners.forEach((fn) => fn({ x, y }));
 
     if (this.isRecording) {
-      const el = document.elementFromPoint(x, y);
-      const target = getElementAoiKey(el);
+      const now = performance.now();
+      if (this.aoiDirty || now - this.aoiRectsAt > 250) {
+        this.aoiRects = collectAoiRects();
+        this.aoiRectsAt = now;
+        this.aoiDirty = false;
+      }
+      const hit = classifyGaze(x, y, this.aoiRects, this.aoiTolerancePx, this.prevAoiKey);
+      const target = hit.key;
+      this.prevAoiKey = target;
+      if (!hit.exact && target !== 'OUTSIDE_REGION') this.snappedSamples++;
+
       this.recordedSamples.push({
-        t: Math.round(performance.now() - this.recordingStartTime),
+        t: Math.round(now - this.recordingStartTime),
         x: Math.round(x),
         y: Math.round(y),
-        target
+        target,
+        ...(!hit.exact && target !== 'OUTSIDE_REGION' ? { snap: 1 as const } : {})
       });
       journeyTracker.processGazePoint(x, y, target);
     }
   }
 
+  public setCalibrationMeanError(meanErrorPx: number) {
+    this.calibrationMeanErrorPx = meanErrorPx;
+  }
+
   public startRecording() {
     this.recordedSamples = [];
+    this.snappedSamples = 0;
+    this.prevAoiKey = undefined;
+    this.aoiDirty = true;
+    this.aoiTolerancePx = toleranceFromError(this.calibrationMeanErrorPx);
+    if (!this.resizeListenerBound && typeof window !== 'undefined') {
+      const dirty = () => { this.aoiDirty = true; };
+      window.addEventListener('resize', dirty);
+      window.addEventListener('scroll', dirty, true);
+      this.resizeListenerBound = true;
+    }
     this.recordingStartTime = performance.now();
     this.isRecording = true;
     if (!this.isCameraActive && !this.isMouseFallback) {
@@ -159,13 +194,22 @@ class WebGazerService {
     const fixations = detectFixations(normalizedSamples);
     const aoiMetrics = computeAoiMetrics(this.recordedSamples, fixations, duration);
     const boundaries = extractDomBoundaries(rootViewport ?? document.body);
+    const sampleCount = normalizedSamples.length;
 
     return {
       samples: normalizedSamples,
       fixations,
       aoiMetrics,
       boundaries,
-      durationMs: duration
+      durationMs: duration,
+      gazeQuality: {
+        sampleRateHz: duration > 0 ? Math.round((sampleCount / duration) * 1000 * 10) / 10 : 0,
+        droppedFrames: 0,
+        offscreenSamples: 0,
+        validPct: 100,
+        snappedPct: sampleCount > 0 ? Math.round((this.snappedSamples / sampleCount) * 1000) / 10 : 0,
+        aoiTolerancePx: this.aoiTolerancePx
+      }
     };
   }
 

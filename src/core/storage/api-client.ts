@@ -1,46 +1,80 @@
 import { ExperimentSession, StudyConfig, UploadedProblemSet } from './types';
 import { formatSessionResultsTxt } from './results-formatter';
+import { callApi } from './transport';
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Participant data is the one thing that must never be lost, so saves retry with backoff
+ * (Apps Script occasionally returns transient errors). Every save sends the whole session,
+ * so a failed save is also repaired by the next trial's save.
+ */
 export async function saveResultsToServer(session: ExperimentSession): Promise<{ ok: boolean; message?: string }> {
+  const payload = {
+    id: session.id,
+    createdAt: session.createdAt,
+    completedAt: session.completedAt,
+    session,
+    txt: formatSessionResultsTxt(session)
+  };
+  const delays = [0, 1500, 4000];
+  let lastErr = '';
+  for (const d of delays) {
+    if (d) await sleep(d);
+    try {
+      await callApi('saveResults', payload);
+      return { ok: true };
+    } catch (err) {
+      lastErr = err instanceof Error ? err.message : String(err);
+    }
+  }
+  console.warn('Could not save session to storage backend (kept in browser):', lastErr);
+  return { ok: false, message: lastErr || 'Storage unreachable' };
+}
+
+/** Admin only. Returns a light list (no raw gaze samples) unless full=true. */
+export async function fetchSessionsFromServer(full = false): Promise<ExperimentSession[]> {
   try {
-    const txt = formatSessionResultsTxt(session);
-    const res = await fetch('/api/save-results', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: session.id,
-        createdAt: session.createdAt,
-        completedAt: session.completedAt,
-        session,
-        txt
-      })
-    });
-    return await res.json();
+    const list = await callApi<ExperimentSession[]>('listSessions', { full });
+    return Array.isArray(list) ? list : [];
   } catch (err) {
-    console.warn('Backend server not reachable (results saved in browser localStorage):', err);
-    return { ok: false, message: 'Server unreachable' };
+    console.warn('Could not fetch sessions:', err);
+    return [];
   }
 }
 
-export async function fetchSessionsFromServer(): Promise<ExperimentSession[]> {
+/** Admin only. Full session including raw gaze samples (needed for heatmaps / replay). */
+export async function fetchFullSessionFromServer(id: string): Promise<ExperimentSession | null> {
   try {
-    const res = await fetch('/api/sessions');
-    if (!res.ok) return [];
-    return await res.json();
-  } catch (err) {
-    console.warn('Backend server not reachable for session fetch:', err);
-    return [];
+    return await callApi<ExperimentSession>('getSession', { id });
+  } catch {
+    return null;
+  }
+}
+
+export async function clearSessionsOnServer(): Promise<{ ok: boolean }> {
+  try {
+    await callApi('clearSessions');
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function fetchNextParticipantId(): Promise<string | null> {
+  try {
+    const data = await callApi<{ id?: string }>('nextId');
+    return typeof data?.id === 'string' ? data.id : null;
+  } catch {
+    return null;
   }
 }
 
 export async function fetchProblemSetsFromServer(): Promise<UploadedProblemSet[]> {
   try {
-    const res = await fetch('/api/problem-sets');
-    if (!res.ok) return [];
-    const data = await res.json();
+    const data = await callApi<UploadedProblemSet[]>('getProblemSets');
     return Array.isArray(data) ? data : [];
-  } catch (err) {
-    console.warn('Backend server not reachable for problem sets fetch:', err);
+  } catch {
     return [];
   }
 }
@@ -49,37 +83,25 @@ export async function saveProblemSetToServer(
   problemSet: UploadedProblemSet
 ): Promise<{ ok: boolean; set?: UploadedProblemSet; message?: string }> {
   try {
-    const res = await fetch('/api/problem-sets', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(problemSet)
-    });
-    return await res.json();
+    await callApi('saveProblemSet', { set: problemSet });
+    return { ok: true, set: problemSet };
   } catch (err) {
-    console.warn('Backend server not reachable (problem set saved in browser localStorage):', err);
-    return { ok: false, message: 'Server unreachable' };
+    return { ok: false, message: err instanceof Error ? err.message : 'Storage unreachable' };
   }
 }
 
 export async function deleteProblemSetFromServer(id: string): Promise<{ ok: boolean }> {
   try {
-    const res = await fetch('/api/problem-sets/delete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id })
-    });
-    return await res.json();
-  } catch (err) {
-    console.warn('Backend server not reachable for problem set delete:', err);
+    await callApi('deleteProblemSet', { id });
+    return { ok: true };
+  } catch {
     return { ok: false };
   }
 }
 
 export async function fetchStudyConfigFromServer(): Promise<StudyConfig | null> {
   try {
-    const res = await fetch('/api/study-config');
-    if (!res.ok) return null;
-    const data = await res.json();
+    const data = await callApi<StudyConfig>('getConfig');
     return data && typeof data === 'object' && Object.keys(data).length > 0 ? data : null;
   } catch {
     return null;
@@ -88,12 +110,8 @@ export async function fetchStudyConfigFromServer(): Promise<StudyConfig | null> 
 
 export async function saveStudyConfigToServer(cfg: StudyConfig): Promise<{ ok: boolean }> {
   try {
-    const res = await fetch('/api/study-config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(cfg)
-    });
-    return await res.json();
+    await callApi('saveConfig', { config: cfg });
+    return { ok: true };
   } catch {
     return { ok: false };
   }

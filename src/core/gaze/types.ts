@@ -3,6 +3,8 @@ export interface GazePoint {
   x: number;
   y: number;
   target?: string;
+  /** 1 when this sample was outside every AOI rect and snapped to the nearest one (within tolerance) */
+  snap?: 1;
 }
 
 export interface Fixation {
@@ -33,12 +35,22 @@ export interface BoundaryRect {
   tag: string;
 }
 
+export interface GazeQualityStats {
+  sampleRateHz: number;
+  droppedFrames: number;
+  offscreenSamples: number;
+  validPct: number;
+  snappedPct: number;
+  aoiTolerancePx: number;
+}
+
 export interface GazeSessionResult {
   samples: GazePoint[];
   fixations: Fixation[];
   aoiMetrics: Record<string, AoiMetric>;
   boundaries: Record<string, BoundaryRect>;
   durationMs: number;
+  gazeQuality?: GazeQualityStats;
 }
 
 export interface CalibrationPoint {

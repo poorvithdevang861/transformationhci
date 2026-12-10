@@ -164,6 +164,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
           if (totalAvg > 190) rating = 'recalibrate';
           else if (totalAvg > 115) rating = 'adequate';
 
+          gazeTracker.setCalibrationMeanError(totalAvg);
           setAccuracyReport({
             meanErrorPx: totalAvg,
             visualAngleDeg: visualAngle,
