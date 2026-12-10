@@ -40,45 +40,24 @@ export const WelcomeStep: React.FC<WelcomeStepProps> = ({ onStart }) => {
             Transformation-EyeGaze Study
           </h2>
           <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-            Infer the rule from A to B and apply it to C across 15 visual analogy puzzles.
+            15 visual analogy puzzles (A : B :: C : ?).
           </p>
         </div>
 
-        {/* Experiment Design Info Card */}
-        <div
-          style={{
-            padding: '14px 16px',
-            borderRadius: '12px',
-            background: 'var(--sunken)',
-            border: '1px solid var(--line)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Icon name="i-shuffle" size="sm" />
-            <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--ink)' }}>
-              15 Curated Trials · Within-Subjects Experiment
-            </span>
+        {/* Compact 3-condition chips */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+          <div style={{ padding: '8px 10px', background: 'var(--sunken)', borderRadius: '10px', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>
+            <Icon name="i-puzzle-anim" size="sm" />
+            <span>5 Animated</span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: '4px' }}>
-            <div style={{ padding: '8px', background: 'var(--raised)', borderRadius: '8px', border: '1px solid var(--line)', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>5 Animated</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Morphing clues</div>
-            </div>
-            <div style={{ padding: '8px', background: 'var(--raised)', borderRadius: '8px', border: '1px solid var(--line)', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>5 Static</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Textual clues</div>
-            </div>
-            <div style={{ padding: '8px', background: 'var(--raised)', borderRadius: '8px', border: '1px solid var(--line)', textAlign: 'center' }}>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>5 Mixed</div>
-              <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>Dual-coding clues</div>
-            </div>
+          <div style={{ padding: '8px 10px', background: 'var(--sunken)', borderRadius: '10px', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>
+            <Icon name="i-puzzle-static" size="sm" />
+            <span>5 Static</span>
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: '0.76rem', color: 'var(--faint)', lineHeight: 1.4 }}>
-            Clues are randomly sampled from the question banks and interleaved for each session to ensure unbiased gaze analysis.
-          </p>
+          <div style={{ padding: '8px 10px', background: 'var(--sunken)', borderRadius: '10px', border: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600, color: 'var(--ink)' }}>
+            <Icon name="i-puzzle-mixed" size="sm" />
+            <span>5 Mixed</span>
+          </div>
         </div>
 
         {/* Participant & Device */}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ProblemSpec, hintsFor } from '../../core/geometry/spec-parser';
 import { opName, opSay, parseOp } from '../../core/geometry/operations';
-import { UploadedProblem, netScale } from '../../core/geometry/hint-builder';
+import { UploadedProblem } from '../../core/geometry/hint-builder';
 import { AnimatedHintStage } from './AnimatedHintStage';
 import { HintTimeline } from './HintTimeline';
 import { HintControls } from './HintControls';
@@ -34,7 +34,6 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
   // Hints start from the first clue on every question
   const [front, setFront] = useState(0);
   const [view, setView] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [progress, setProgress] = useState(0);
   const [elapsed, setElapsed] = useState<number[]>(() => Array.from({ length: n }, () => 0));
@@ -52,7 +51,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
 
   // Auto-advance to the next clue when the current clue's timer completes
   useEffect(() => {
-    if (paused || front < 0 || front >= n - 1) return;
+    if (front < 0 || front >= n - 1) return;
     const targetWin = getWindowMs(front);
     if ((elapsed[front] || 0) >= targetWin) {
       const nextFront = front + 1;
@@ -60,12 +59,12 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
       if (view === front) {
         setView(nextFront);
         setProgress(0);
-        holdRef.current = 250;
+        holdRef.current = 0;
       }
       onHintsChanged?.(nextFront + 1);
       onHintAction?.('reveal', nextFront);
     }
-  }, [elapsed, front, paused, n, view]);
+  }, [elapsed, front, n, view]);
 
   // Main timing & animation tick (auto-advances on timer expiry; manual Prev/Next/Timeline also supported)
   useEffect(() => {
@@ -76,31 +75,29 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
       const dt = Math.min(100, now - lastTimeRef.current);
       lastTimeRef.current = now;
 
-      if (!paused) {
-        setElapsed((prev) => {
-          const next = [...prev];
-          const targetWin = getWindowMs(front);
-          if (next[front] < targetWin) {
-            next[front] = Math.min(targetWin, next[front] + dt);
-          }
-          return next;
-        });
+      setElapsed((prev) => {
+        const next = [...prev];
+        const targetWin = getWindowMs(front);
+        if (next[front] < targetWin) {
+          next[front] = Math.min(targetWin, next[front] + dt);
+        }
+        return next;
+      });
 
-        if (hasAnimation) {
-          if (holdRef.current > 0) {
-            holdRef.current -= dt * speed;
-            if (holdRef.current <= 0 && progress >= 1) {
-              setProgress(0);
-              holdRef.current = 350;
-            }
+      if (hasAnimation) {
+        if (holdRef.current > 0) {
+          holdRef.current -= dt * speed;
+          if (holdRef.current <= 0 && progress >= 1) {
+            setProgress(0);
+            holdRef.current = 350;
+          }
+        } else {
+          const nextP = progress + (dt * speed) / (animSeconds * 1000);
+          if (nextP >= 1) {
+            setProgress(1);
+            holdRef.current = 900;
           } else {
-            const nextP = progress + (dt * speed) / (animSeconds * 1000);
-            if (nextP >= 1) {
-              setProgress(1);
-              holdRef.current = 900;
-            } else {
-              setProgress(nextP);
-            }
+            setProgress(nextP);
           }
         }
       }
@@ -112,7 +109,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [front, paused, speed, progress, hasAnimation, animSeconds, n]);
+  }, [front, speed, progress, hasAnimation, animSeconds, n]);
 
   if (n === 0) return null;
 
@@ -148,10 +145,20 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
               onHintsChanged?.(1);
               onHintAction?.('reveal', 0);
             }}
-            style={{ height: '36px', padding: '0 16px', borderRadius: '8px' }}
+            style={{
+              height: '42px',
+              padding: '0 22px',
+              borderRadius: '999px',
+              fontWeight: 600,
+              fontSize: '0.9rem',
+              letterSpacing: '0.01em',
+              gap: '8px',
+              boxShadow: '0 4px 14px rgba(47, 111, 224, 0.28)',
+              transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+            }}
           >
-            <Icon name="i-bulb" />
-            <span>Reveal clue 1</span>
+            <Icon name="i-bulb" size="sm" />
+            <span>Load Hint 1</span>
           </button>
         </div>
       </div>
@@ -176,11 +183,11 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
       data-aoi="hint-panel"
       style={{ height: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column' }}
     >
-      <div className="hint-head" style={{ marginBottom: '10px' }}>
-        <div>
+      <div className="hint-head" style={{ marginBottom: '10px', minHeight: '64px' }}>
+        <div style={{ minWidth: 0, flex: 1 }}>
           <div className="eyebrow hstep">Step {view + 1} of {n}</div>
-          <div className="hname">
-            <Icon name="i-bulb" size="sm" />
+          <div className="hname" style={{ minHeight: '42px', alignItems: 'flex-start' }}>
+            <Icon name="i-bulb" size="sm" style={{ flex: 'none', marginTop: '3px' }} />
             <span>{uploadedProblem ? stepTitle.replace(/ · /g, ' | ') : `${sideName} · ${opName(curHint.op)}`}</span>
           </div>
         </div>
@@ -198,7 +205,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           {view === front && curElapsed < targetWin ? (
             <>
               <Icon name="i-timer" size="sm" />
-              <span>{paused ? 'Paused' : `${remainingSec}s`}</span>
+              <span>{`${remainingSec}s`}</span>
             </>
           ) : view < front ? (
             <span>Earlier clue</span>
@@ -220,7 +227,8 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
               background: 'var(--sunken)',
               borderRadius: '8px',
               border: '1px solid var(--line)',
-              fontSize: '0.86rem'
+              fontSize: '0.86rem',
+              minHeight: '74px'
             }}
           >
             <p className="hsay" style={{ margin: 0 }}>
@@ -242,7 +250,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           </div>
         </div>
       ) : (
-        <div className="hint-text">
+        <div className="hint-text" style={{ minHeight: '88px' }}>
           <p className="hsay">
             {uploadedProblem ? (
               stepOps.map((opStr, idx) => (
@@ -256,12 +264,6 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           </p>
           {(uploadedProblem ? view > 0 : curHint.step > 0) && (
             <p className="hwhich meta">Follows earlier transformation on these shapes</p>
-          )}
-          {uploadedProblem && (
-            <p className="hwhich meta" style={{ marginTop: '6px' }}>
-              Net size A → B:{' '}
-              {uploadedProblem.A.map((_, i) => `Shape ${i + 1}: ${netScale(uploadedProblem.transforms, i).toFixed(4)}×`).join(' | ')}
-            </p>
           )}
         </div>
       )}
@@ -288,14 +290,13 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           }
           setView(k);
           setProgress(0);
-          holdRef.current = 250;
+          holdRef.current = 0;
         }}
       />
 
       <HintControls
         view={view}
         totalHints={n}
-        paused={paused}
         isAnimated={hasAnimation}
         speed={speed}
         onPrev={() => {
@@ -303,19 +304,12 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           const nextV = view - 1;
           setView(nextV);
           setProgress(0);
-          holdRef.current = 250;
+          holdRef.current = 0;
           onHintAction?.('prev', nextV);
-        }}
-        onTogglePause={() => {
-          setPaused((p) => {
-            onHintAction?.('pause', view);
-            return !p;
-          });
         }}
         onReplay={() => {
           setProgress(0);
-          holdRef.current = 250;
-          setPaused(false);
+          holdRef.current = 0;
           onHintAction?.('replay', view);
         }}
         onNext={() => {
@@ -336,7 +330,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
           }
           setView(nextV);
           setProgress(0);
-          holdRef.current = 250;
+          holdRef.current = 0;
         }}
         onSpeedChange={setSpeed}
       />
