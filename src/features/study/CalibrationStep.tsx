@@ -120,11 +120,11 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
       const progressInterval = setInterval(() => {
         if (!isMounted) return;
         const elapsed = performance.now() - start;
-        const pct = Math.min(100, Math.round((elapsed / 1300) * 100));
+        const pct = Math.min(100, Math.round((elapsed / 1500) * 100));
         setValProgress(pct);
 
-        // Allow 350ms for saccade + WebGazer smoothing to settle before sampling error
-        if (elapsed >= 350) {
+        // Allow 600ms for saccade + Kalman filter convergence before sampling steady-state error
+        if (elapsed >= 600) {
           const currentGaze = latestGazeRef.current;
           if (currentGaze && containerRef.current) {
             const cRect = containerRef.current.getBoundingClientRect();
@@ -172,7 +172,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
           });
           setPhase('verified');
         }
-      }, 1350);
+      }, 1550);
     };
 
     runTarget(0);
@@ -589,18 +589,6 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
           </div>
 
           <div className="r" style={{ gap: '8px' }}>
-            {phase === 'calibrating' && (
-              <button
-                type="button"
-                className="ibtn tb"
-                onClick={startVerification}
-                style={{ height: '32px', padding: '0 12px', borderRadius: '6px', fontSize: '0.8rem' }}
-              >
-                <span>Skip to Verification</span>
-                <Icon name="i-arrow" size="sm" />
-              </button>
-            )}
-
             {phase === 'verified' && (
               <button
                 type="button"

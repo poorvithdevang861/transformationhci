@@ -9,7 +9,7 @@ interface EffortStepProps {
 
 export const EffortStep: React.FC<EffortStepProps> = ({ onComplete }) => {
   const [ratings, setRatings] = useState<Partial<Record<ProblemCondition, number>>>({});
-  const scale = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const scale = [1, 2, 3, 4, 5, 6, 7];
 
   const isComplete = CONDITION_CARDS.every((c) => ratings[c.id] !== undefined);
   const answeredCount = CONDITION_CARDS.filter((c) => ratings[c.id] !== undefined).length;
@@ -31,7 +31,7 @@ export const EffortStep: React.FC<EffortStepProps> = ({ onComplete }) => {
         <div>
           <div className="eyebrow">Post-study assessment</div>
           <h2 className="ptitle" style={{ fontSize: '1.3rem', margin: '4px 0 0' }}>
-            Mental Effort (1 = Very Low, 9 = Very High)
+            Mental Effort
           </h2>
         </div>
 
@@ -89,12 +89,12 @@ export const EffortStep: React.FC<EffortStepProps> = ({ onComplete }) => {
                       color: val !== undefined ? card.accentColor : 'var(--faint)'
                     }}
                   >
-                    {val !== undefined ? `${val} / 9` : 'Unrated'}
+                    {val !== undefined ? `${val} / 7` : 'Unrated'}
                   </span>
                 </div>
 
                 <div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(9, minmax(0, 1fr))', gap: '4px', marginBottom: '6px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px', marginBottom: '6px' }}>
                     {scale.map((num) => (
                       <button
                         key={num}
@@ -123,9 +123,9 @@ export const EffortStep: React.FC<EffortStepProps> = ({ onComplete }) => {
                   </div>
 
                   <div className="edge" style={{ color: 'var(--faint)', fontSize: '0.7rem' }}>
-                    <span>1: Very Low</span>
-                    <span>5: Moderate</span>
-                    <span>9: Very High</span>
+                    <span>1: Strongly disagree</span>
+                    <span>4: Neutral</span>
+                    <span>7: Strongly agree</span>
                   </div>
                 </div>
               </div>

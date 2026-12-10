@@ -24,7 +24,7 @@ export const HintControls: React.FC<HintControlsProps> = ({
 }) => {
   const atFirst = view <= 0;
   const atLast = view >= totalHints - 1;
-  const nextLabel = atLast ? 'Last step' : `Step ${view + 2}`;
+  const nextLabel = 'Next Hint';
 
   return (
     <div className="hint-ctrl" style={{ marginTop: 'auto', paddingTop: '12px' }}>

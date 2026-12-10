@@ -53,7 +53,7 @@ export const AgencyStep: React.FC<AgencyStepProps> = ({ onComplete, onBack }) =>
         <div>
           <div className="eyebrow">User autonomy</div>
           <h2 className="ptitle" style={{ fontSize: '1.3rem', margin: '4px 0 0' }}>
-            Sense of Agency & Control (1 = Disagree, 7 = Agree)
+            Sense of Agency &amp; Control
           </h2>
         </div>
 
@@ -133,7 +133,7 @@ export const AgencyStep: React.FC<AgencyStepProps> = ({ onComplete, onBack }) =>
                         <div style={{ fontWeight: 500, fontSize: '0.8rem', color: 'var(--fg)', marginBottom: '8px', lineHeight: 1.35 }}>
                           {q.text}
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px', marginBottom: '5px' }}>
                           {[1, 2, 3, 4, 5, 6, 7].map((num) => (
                             <button
                               key={num}
@@ -159,6 +159,11 @@ export const AgencyStep: React.FC<AgencyStepProps> = ({ onComplete, onBack }) =>
                               {num}
                             </button>
                           ))}
+                        </div>
+                        <div className="edge" style={{ color: 'var(--faint)', fontSize: '0.66rem' }}>
+                          <span>1: Strongly disagree</span>
+                          <span>4: Neutral</span>
+                          <span>7: Strongly agree</span>
                         </div>
                       </div>
                     );
@@ -189,9 +194,6 @@ export const AgencyStep: React.FC<AgencyStepProps> = ({ onComplete, onBack }) =>
                 <span>Back</span>
               </button>
             )}
-            <div className="meta" style={{ fontSize: '0.82rem' }}>
-              1: Strongly disagree · 7: Strongly agree
-            </div>
           </div>
           <div className="r">
             <button

@@ -4,22 +4,13 @@ import { ProblemCondition } from '../../../core/storage/types';
 import { CONDITION_CARDS } from './condition-cards';
 
 const TLX_DIMENSIONS = [
-  { key: 'mental', name: 'Mental Demand', desc: 'How mentally demanding was the task?' },
-  { key: 'physical', name: 'Physical Demand', desc: 'How physically demanding was the task?' },
-  { key: 'temporal', name: 'Temporal Demand', desc: 'How hurried or rushed was the pace?' },
-  { key: 'performance', name: 'Performance', desc: 'How successful were you in accomplishing the task?' },
-  { key: 'effort', name: 'Effort', desc: 'How hard did you have to work?' },
-  { key: 'frustration', name: 'Frustration', desc: 'How insecure, discouraged, or irritated did you feel?' }
+  { key: 'mental', name: 'Mental Demand', desc: 'The task was mentally demanding.' },
+  { key: 'physical', name: 'Physical Demand', desc: 'The task was physically demanding.' },
+  { key: 'temporal', name: 'Temporal Demand', desc: 'The pace of the task felt hurried or rushed.' },
+  { key: 'performance', name: 'Performance', desc: 'I felt successful in accomplishing the task.' },
+  { key: 'effort', name: 'Effort', desc: 'I had to work hard to accomplish my level of performance.' },
+  { key: 'frustration', name: 'Frustration', desc: 'I felt insecure, discouraged, or irritated during the task.' }
 ];
-
-const DEFAULT_TLX: Record<string, number> = {
-  mental: 50,
-  physical: 20,
-  temporal: 40,
-  performance: 70,
-  effort: 50,
-  frustration: 25
-};
 
 interface NasaTlxStepProps {
   onComplete: (ratingsByCondition: Record<ProblemCondition, Record<string, number>>) => void;
@@ -28,12 +19,12 @@ interface NasaTlxStepProps {
 
 export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) => {
   const [values, setValues] = useState<Record<ProblemCondition, Record<string, number>>>({
-    static: { ...DEFAULT_TLX },
-    animated: { ...DEFAULT_TLX },
-    mixed: { ...DEFAULT_TLX }
+    static: {},
+    animated: {},
+    mixed: {}
   });
 
-  const handleSliderChange = (cond: ProblemCondition, dimKey: string, val: number) => {
+  const handleSelect = (cond: ProblemCondition, dimKey: string, val: number) => {
     setValues((prev) => ({
       ...prev,
       [cond]: {
@@ -42,6 +33,11 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
       }
     }));
   };
+
+  const isCardComplete = (cond: ProblemCondition) =>
+    TLX_DIMENSIONS.every((d) => values[cond][d.key] !== undefined);
+
+  const isAllAnswered = CONDITION_CARDS.every((c) => isCardComplete(c.id));
 
   return (
     <div style={{ maxWidth: '1160px', margin: '16px auto', width: '100%' }}>
@@ -60,7 +56,7 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
         <div>
           <div className="eyebrow">Task workload</div>
           <h2 className="ptitle" style={{ fontSize: '1.3rem', margin: '4px 0 0' }}>
-            NASA-TLX Assessment (0–100)
+            NASA-TLX Assessment
           </h2>
         </div>
 
@@ -73,9 +69,8 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
         >
           {CONDITION_CARDS.map((card) => {
             const condValues = values[card.id];
-            const meanScore = (
-              Object.values(condValues).reduce((a, b) => a + b, 0) / TLX_DIMENSIONS.length
-            ).toFixed(0);
+            const cardDone = isCardComplete(card.id);
+            const answeredInCard = TLX_DIMENSIONS.filter((d) => condValues[d.key] !== undefined).length;
 
             return (
               <div
@@ -83,12 +78,13 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
                 style={{
                   minWidth: 0,
                   background: 'var(--sunken)',
-                  border: '1px solid var(--line)',
+                  border: cardDone ? `1.5px solid ${card.accentColor}` : '1px solid var(--line)',
                   borderRadius: '14px',
                   padding: '14px',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '10px'
+                  gap: '10px',
+                  transition: 'border-color 0.15s ease'
                 }}
               >
                 <div className="edge" style={{ borderBottom: '1px solid var(--line)', paddingBottom: '8px' }}>
@@ -113,38 +109,63 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
                       <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>{card.subtitle}</div>
                     </div>
                   </div>
-                  <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.74rem', color: card.accentColor }}>
-                    Mean: {meanScore}
+                  <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.74rem', color: cardDone ? card.accentColor : 'var(--faint)' }}>
+                    {answeredInCard} / {TLX_DIMENSIONS.length}
                   </span>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {TLX_DIMENSIONS.map((dim) => (
-                    <div
-                      key={dim.key}
-                      style={{
-                        background: 'var(--panel)',
-                        border: '1px solid var(--line)',
-                        padding: '8px 10px',
-                        borderRadius: '9px'
-                      }}
-                    >
-                      <div className="edge" style={{ marginBottom: '4px' }}>
-                        <span style={{ fontWeight: 600, fontSize: '0.8rem' }}>{dim.name}</span>
-                        <span className="meta" style={{ fontFamily: 'var(--f-mono)', fontSize: '0.74rem' }}>
-                          {condValues[dim.key]} / 100
-                        </span>
+                  {TLX_DIMENSIONS.map((dim) => {
+                    const selected = condValues[dim.key];
+                    return (
+                      <div
+                        key={dim.key}
+                        style={{
+                          background: 'var(--panel)',
+                          border: '1px solid var(--line)',
+                          padding: '9px 11px',
+                          borderRadius: '9px'
+                        }}
+                      >
+                        <div style={{ fontWeight: 600, fontSize: '0.8rem', color: 'var(--ink)' }}>{dim.name}</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--muted)', marginBottom: '7px', lineHeight: 1.35 }}>
+                          {dim.desc}
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px', marginBottom: '5px' }}>
+                          {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                            <button
+                              key={num}
+                              type="button"
+                              className="ibtn"
+                              aria-pressed={selected === num}
+                              onClick={() => handleSelect(card.id, dim.key, num)}
+                              style={{
+                                width: '100%',
+                                minWidth: 0,
+                                padding: 0,
+                                height: '30px',
+                                borderRadius: '6px',
+                                fontWeight: 600,
+                                fontSize: '0.8rem',
+                                background: selected === num ? 'var(--raised)' : 'var(--sunken)',
+                                color: selected === num ? 'var(--ink)' : 'var(--muted)',
+                                border: selected === num ? `1.5px solid ${card.accentColor}` : '1px solid var(--line)',
+                                cursor: 'pointer',
+                                transition: 'all 0.12s ease'
+                              }}
+                            >
+                              {num}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="edge" style={{ color: 'var(--faint)', fontSize: '0.66rem' }}>
+                          <span>1: Strongly disagree</span>
+                          <span>4: Neutral</span>
+                          <span>7: Strongly agree</span>
+                        </div>
                       </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={condValues[dim.key]}
-                        onChange={(e) => handleSliderChange(card.id, dim.key, +e.target.value)}
-                        style={{ width: '100%', accentColor: card.accentColor, margin: 0 }}
-                      />
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -180,7 +201,8 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
             <button
               type="button"
               className="ibtn primary"
-              onClick={() => onComplete(values)}
+              disabled={!isAllAnswered}
+              onClick={() => isAllAnswered && onComplete(values)}
               style={{
                 height: '40px',
                 padding: '0 18px',
@@ -189,7 +211,7 @@ export const NasaTlxStep: React.FC<NasaTlxStepProps> = ({ onComplete, onBack }) 
                 alignItems: 'center',
                 gap: '8px',
                 fontWeight: 600,
-                cursor: 'pointer'
+                cursor: !isAllAnswered ? 'default' : 'pointer'
               }}
             >
               <span>Continue</span>

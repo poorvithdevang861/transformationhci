@@ -107,7 +107,8 @@ class WebGazerService {
         this.smoothedX = rawX;
         this.smoothedY = rawY;
       } else {
-        const alpha = 0.35;
+        // Light damping (0.78) so we don't stack lag on top of WebGazer's Kalman filter
+        const alpha = 0.78;
         this.smoothedX = alpha * rawX + (1 - alpha) * this.smoothedX;
         this.smoothedY = alpha * rawY + (1 - alpha) * this.smoothedY;
       }

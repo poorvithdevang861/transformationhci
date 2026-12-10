@@ -56,7 +56,7 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
         <div>
           <div className="eyebrow">Experience evaluation</div>
           <h2 className="ptitle" style={{ fontSize: '1.3rem', margin: '4px 0 0' }}>
-            System Usability Scale (1 = Disagree, 5 = Agree)
+            System Usability Scale
           </h2>
         </div>
 
@@ -136,8 +136,8 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                         <div style={{ fontWeight: 500, fontSize: '0.78rem', color: 'var(--fg)', marginBottom: '7px', lineHeight: 1.35 }}>
                           {q.text}
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '4px' }}>
-                          {[1, 2, 3, 4, 5].map((num) => (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px', marginBottom: '5px' }}>
+                          {[1, 2, 3, 4, 5, 6, 7].map((num) => (
                             <button
                               key={num}
                               type="button"
@@ -162,6 +162,11 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                               {num}
                             </button>
                           ))}
+                        </div>
+                        <div className="edge" style={{ color: 'var(--faint)', fontSize: '0.66rem' }}>
+                          <span>1: Strongly disagree</span>
+                          <span>4: Neutral</span>
+                          <span>7: Strongly agree</span>
                         </div>
                       </div>
                     );
@@ -214,9 +219,6 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                 <span>Back</span>
               </button>
             )}
-            <div className="meta" style={{ fontSize: '0.82rem' }}>
-              1: Strongly disagree · 5: Strongly agree
-            </div>
           </div>
           <div className="r">
             <button
