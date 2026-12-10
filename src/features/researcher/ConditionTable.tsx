@@ -70,7 +70,7 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
       if (susMap) {
         const vals = Object.values(susMap);
         if (vals.length > 0) {
-          stats[cond].susSum += vals.reduce((a, b) => a + b, 0) * (100 / (vals.length * 5));
+          stats[cond].susSum += vals.reduce((a, b) => a + b, 0) / vals.length;
           stats[cond].susN++;
         }
       }
@@ -87,10 +87,10 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
             <th style={{ padding: '8px' }}>Accuracy</th>
             <th style={{ padding: '8px' }}>Mean Time</th>
             <th style={{ padding: '8px' }}>Mean Hints</th>
-            <th style={{ padding: '8px' }}>Effort (1–9)</th>
-            <th style={{ padding: '8px' }}>TLX (0–100)</th>
+            <th style={{ padding: '8px' }}>Effort (1–7)</th>
+            <th style={{ padding: '8px' }}>TLX (1–7)</th>
             <th style={{ padding: '8px' }}>Agency (1–7)</th>
-            <th style={{ padding: '8px' }}>SUS (0–100)</th>
+            <th style={{ padding: '8px' }}>SUS (1–7)</th>
           </tr>
         </thead>
         <tbody>
@@ -100,9 +100,9 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
             const meanTime = row.trials > 0 ? (row.timeMs / row.trials / 1000).toFixed(2) + 's' : '–';
             const meanHints = row.trials > 0 ? (row.hints / row.trials).toFixed(2) : '–';
             const meanEffort = row.effortN > 0 ? (row.effortSum / row.effortN).toFixed(1) : '–';
-            const meanTlx = row.tlxN > 0 ? (row.tlxSum / row.tlxN).toFixed(0) : '–';
+            const meanTlx = row.tlxN > 0 ? (row.tlxSum / row.tlxN).toFixed(1) : '–';
             const meanAgency = row.agencyN > 0 ? (row.agencySum / row.agencyN).toFixed(1) : '–';
-            const meanSus = row.susN > 0 ? (row.susSum / row.susN).toFixed(0) : '–';
+            const meanSus = row.susN > 0 ? (row.susSum / row.susN).toFixed(1) : '–';
 
             return (
               <tr key={cond} style={{ borderBottom: '1px solid var(--line)' }}>

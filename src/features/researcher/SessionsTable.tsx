@@ -51,8 +51,8 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
               <th style={{ padding: '8px' }}>Progress</th>
               <th style={{ padding: '8px' }}>Accuracy</th>
               <th style={{ padding: '8px' }}>Mean Time</th>
-              <th style={{ padding: '8px' }}>Workload (TLX)</th>
-              <th style={{ padding: '8px' }}>Usability (SUS)</th>
+              <th style={{ padding: '8px' }}>Workload (TLX 1–7)</th>
+              <th style={{ padding: '8px' }}>Usability (SUS 1–7)</th>
               <th style={{ padding: '8px' }}>Actions</th>
             </tr>
           </thead>
@@ -69,8 +69,10 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
                 const correct = trials.filter((t) => t.correct).length;
                 const acc = trials.length > 0 ? `${((correct / trials.length) * 100).toFixed(0)}%` : '–';
                 const meanTime = trials.length > 0 ? `${(trials.reduce((acc, t) => acc + t.timeMs, 0) / trials.length / 1000).toFixed(1)}s` : '–';
-                const tlx = s.survey.tlx ? (Object.values(s.survey.tlx).reduce((a, b) => a + b, 0) / 6).toFixed(0) : '–';
-                const sus = s.survey.sus ? (Object.values(s.survey.sus).reduce((a, b) => a + b, 0) * 2.5).toFixed(0) : '–';
+                const tlxVals = s.survey.tlx ? Object.values(s.survey.tlx) : [];
+                const tlx = tlxVals.length > 0 ? (tlxVals.reduce((a, b) => a + b, 0) / tlxVals.length).toFixed(1) : '–';
+                const susVals = s.survey.sus ? Object.values(s.survey.sus) : [];
+                const sus = susVals.length > 0 ? (susVals.reduce((a, b) => a + b, 0) / susVals.length).toFixed(1) : '–';
 
                 const totalTrialsExpected = s.curatedProblems?.length || (s.mode === 'curated' ? 15 : 10);
                 return (

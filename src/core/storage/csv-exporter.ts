@@ -39,11 +39,7 @@ export function exportSessionsCsv(sessions: ExperimentSession[]): string {
     const vals = Object.values(m);
     return vals.length > 0 ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '';
   };
-  const susVals = (m?: Record<string, number>) => {
-    if (!m) return '';
-    const vals = Object.values(m);
-    return vals.length > 0 ? (vals.reduce((a, b) => a + b, 0) * (100 / (vals.length * 5))).toFixed(1) : '';
-  };
+  const susVals = (m?: Record<string, number>) => meanVals(m);
 
   sessions.forEach((s) => {
     const trials = s.trials || [];
@@ -52,8 +48,10 @@ export function exportSessionsCsv(sessions: ExperimentSession[]): string {
     const acc = n > 0 ? (correct / n).toFixed(2) : '';
     const meanTime = n > 0 ? (trials.reduce((acc, t) => acc + t.timeMs, 0) / n / 1000).toFixed(2) : '';
     const effort = s.survey.mentalEffort ?? '';
-    const tlx = s.survey.tlx ? Object.values(s.survey.tlx).reduce((a, b) => a + b, 0) / 6 : '';
-    const sus = s.survey.sus ? Object.values(s.survey.sus).reduce((a, b) => a + b, 0) * 2.5 : '';
+    const tlxList = s.survey.tlx ? Object.values(s.survey.tlx) : [];
+    const tlx = tlxList.length > 0 ? tlxList.reduce((a, b) => a + b, 0) / tlxList.length : '';
+    const susList = s.survey.sus ? Object.values(s.survey.sus) : [];
+    const sus = susList.length > 0 ? susList.reduce((a, b) => a + b, 0) / susList.length : '';
 
     const eS = s.survey.mentalEffortByCondition?.static ?? '';
     const eA = s.survey.mentalEffortByCondition?.animated ?? '';

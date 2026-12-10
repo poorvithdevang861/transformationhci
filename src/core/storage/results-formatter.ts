@@ -39,7 +39,7 @@ export function formatSessionResultsTxt(s: ExperimentSession): string {
   lines.push(`Main Accuracy          : ${n > 0 ? ((correctCount / n) * 100).toFixed(1) : 0}% (${correctCount}/${n})`);
   lines.push(`Mean Solving Time      : ${n > 0 ? (totalTime / n / 1000).toFixed(2) : '0.00'} seconds`);
   lines.push(`Mean Hints Used        : ${n > 0 ? (totalHints / n).toFixed(2) : '0.00'}`);
-  if (s.survey.mentalEffort != null) lines.push(`Overall Mental Effort  : ${s.survey.mentalEffort} / 9`);
+  if (s.survey.mentalEffort != null) lines.push(`Overall Mental Effort  : ${s.survey.mentalEffort} / 7`);
   lines.push('');
 
   // Mapped boundaries breakdown
