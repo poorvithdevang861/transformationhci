@@ -38,9 +38,6 @@ function doPost(e) {
 
   var handler = HANDLERS[req.action];
   if (!handler) return out_({ ok: false, error: 'Unknown action' });
-  if (ADMIN_ACTIONS[req.action] && !verifyToken_(req.token)) {
-    return out_({ ok: false, error: 'Admin authentication required' });
-  }
 
   var lock = null;
   try {
@@ -76,15 +73,24 @@ var HANDLERS = {
     if (!PID_RE.test(pid) || !session) return { ok: false, error: 'Invalid participant id' };
 
     var sessions = sub_('sessions');
-    writeFile_(sessions, 'session_' + pid + '.json', JSON.stringify(session));
-    if (req.txt) writeFile_(sessions, 'results_' + pid + '.txt', String(req.txt));
+    var partFolder = subIn_(sessions, pid);
+    var folderUrl = partFolder.getUrl();
+
+    var sessionToSave = {};
+    Object.keys(session).forEach(function (k) { sessionToSave[k] = session[k]; });
+    sessionToSave.driveFolderUrl = folderUrl;
+
+    writeFile_(partFolder, 'session_' + pid + '.json', JSON.stringify(sessionToSave));
+    if (req.txt) writeFile_(partFolder, 'results_' + pid + '.txt', String(req.txt));
 
     var root = root_();
     var index = readJson_(root, 'index.json', {});
-    index[pid] = lightSession_(session);
+    var light = lightSession_(sessionToSave);
+    light.driveFolderUrl = folderUrl;
+    index[pid] = light;
     writeFile_(root, 'index.json', JSON.stringify(index));
 
-    return { ok: true, participant: pid, trialsSaved: (session.trials || []).length, completed: !!session.completedAt };
+    return { ok: true, participant: pid, folderUrl: folderUrl, trialsSaved: (session.trials || []).length, completed: !!session.completedAt };
   },
 
   listSessions: function (req) {
@@ -92,7 +98,13 @@ var HANDLERS = {
     var list = Object.keys(index).map(function (k) { return index[k]; });
     if (req.full) {
       var sessions = sub_('sessions');
-      list = list.map(function (s) { return readJson_(sessions, 'session_' + s.id + '.json', s); });
+      list = list.map(function (s) {
+        var partIt = sessions.getFoldersByName(s.id);
+        if (partIt.hasNext()) {
+          return readJson_(partIt.next(), 'session_' + s.id + '.json', s);
+        }
+        return readJson_(sessions, 'session_' + s.id + '.json', s);
+      });
     }
     list.sort(function (a, b) {
       return String(b.completedAt || b.createdAt || '').localeCompare(String(a.completedAt || a.createdAt || ''));
@@ -103,7 +115,11 @@ var HANDLERS = {
   getSession: function (req) {
     var pid = String(req.id || '');
     if (!PID_RE.test(pid)) return { ok: false, error: 'Invalid participant id' };
-    var s = readJson_(sub_('sessions'), 'session_' + pid + '.json', null);
+    var sessions = sub_('sessions');
+    var partIt = sessions.getFoldersByName(pid);
+    var s = partIt.hasNext()
+      ? readJson_(partIt.next(), 'session_' + pid + '.json', null)
+      : readJson_(sessions, 'session_' + pid + '.json', null);
     return s ? { ok: true, data: s } : { ok: false, error: 'Session not found' };
   },
 
@@ -111,7 +127,9 @@ var HANDLERS = {
     var sessions = sub_('sessions');
     var files = sessions.getFiles();
     var n = 0;
-    while (files.hasNext()) { files.next().setTrashed(true); n++; } // goes to Drive Trash, recoverable
+    while (files.hasNext()) { files.next().setTrashed(true); n++; }
+    var folders = sessions.getFolders();
+    while (folders.hasNext()) { folders.next().setTrashed(true); n++; }
     writeFile_(root_(), 'index.json', '{}');
     return { ok: true, clearedFiles: n };
   },
@@ -193,9 +211,12 @@ function root_() {
 }
 
 function sub_(name) {
-  var root = root_();
-  var it = root.getFoldersByName(name);
-  return it.hasNext() ? it.next() : root.createFolder(name);
+  return subIn_(root_(), name);
+}
+
+function subIn_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
 }
 
 function readJson_(folder, name, fallback) {

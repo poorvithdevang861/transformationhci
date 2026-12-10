@@ -76,4 +76,5 @@ export interface ExperimentSession {
   curatedProblems?: any[];
   trials: TrialData[];
   survey: SurveyRatings;
+  driveFolderUrl?: string;
 }

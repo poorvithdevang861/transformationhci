@@ -9,7 +9,9 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * (Apps Script occasionally returns transient errors). Every save sends the whole session,
  * so a failed save is also repaired by the next trial's save.
  */
-export async function saveResultsToServer(session: ExperimentSession): Promise<{ ok: boolean; message?: string }> {
+export async function saveResultsToServer(
+  session: ExperimentSession
+): Promise<{ ok: boolean; folderUrl?: string; message?: string }> {
   const payload = {
     id: session.id,
     createdAt: session.createdAt,
@@ -22,8 +24,8 @@ export async function saveResultsToServer(session: ExperimentSession): Promise<{
   for (const d of delays) {
     if (d) await sleep(d);
     try {
-      await callApi('saveResults', payload);
-      return { ok: true };
+      const res = await callApi<{ folderUrl?: string }>('saveResults', payload);
+      return { ok: true, folderUrl: res?.folderUrl };
     } catch (err) {
       lastErr = err instanceof Error ? err.message : String(err);
     }

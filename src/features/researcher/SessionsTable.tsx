@@ -86,6 +86,19 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
                     <td style={{ padding: '8px' }}>{sus}</td>
                     <td style={{ padding: '8px' }}>
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                        {s.driveFolderUrl && (
+                          <a
+                            href={s.driveFolderUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ibtn tb"
+                            style={{ height: '30px', fontSize: '0.78rem', padding: '0 10px', textDecoration: 'none' }}
+                            title="Open participant folder in Google Drive"
+                          >
+                            <Icon name="i-arrow" size="sm" />
+                            <span>Drive</span>
+                          </a>
+                        )}
                         <button
                           type="button"
                           className="ibtn tb"

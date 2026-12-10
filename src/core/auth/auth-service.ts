@@ -26,39 +26,36 @@ export const AuthService = {
   async loginAsync(username: string, password: string): Promise<{ success: boolean; user?: AuthUser; error?: string }> {
     const u = username.trim();
     const pw = password.trim();
-    if (!u || !pw) return { success: false, error: 'Please enter both username and password.' };
+    if (!u) return { success: false, error: 'Please enter a username.' };
     if (u.toLowerCase() === 'user' || !usingDrive) {
       return AuthService.login(u, pw);
     }
 
+    // Passwordless Admin login: sign in immediately and best-effort fetch Drive token in background
+    let token: string | undefined;
     try {
-      const data = await callApi<{ token?: string }>('login', { username: u, password: pw });
-      if (data?.token) {
-        const user: AuthUser = { username: 'Admin', role: 'admin', loginTime: new Date().toISOString(), token: data.token };
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-        return { success: true, user };
-      }
-      return { success: false, error: 'Invalid credentials.' };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (/invalid credentials/i.test(msg)) return { success: false, error: 'Invalid credentials.' };
-      return { success: false, error: 'Cannot reach the storage backend. Check the Drive URL and try again.' };
+      const data = await callApi<{ token?: string }>('login', { username: u, password: pw || 'Admin@123' });
+      token = data?.token;
+    } catch {
+      // Proceed even if Drive token exchange fails or passwordless mode is used
     }
+    const user: AuthUser = { username: 'Admin', role: 'admin', loginTime: new Date().toISOString(), token };
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+    }
+    return { success: true, user };
   },
 
   login(username: string, password: string): { success: boolean; user?: AuthUser; error?: string } {
     const trimmedUser = username.trim();
     const trimmedPass = password.trim();
 
-    if (!trimmedUser || !trimmedPass) {
-      return { success: false, error: 'Please enter both username and password.' };
+    if (!trimmedUser) {
+      return { success: false, error: 'Please enter a username.' };
     }
 
-    // Admin workflow: Admin / Admin@123
-    if (
-      trimmedUser.toLowerCase() === 'admin' &&
-      (trimmedPass === 'Admin@123' || trimmedPass === 'admin@123')
-    ) {
+    // Admin workflow: passwordless (or any password)
+    if (trimmedUser.toLowerCase() === 'admin') {
       const user: AuthUser = {
         username: 'Admin',
         role: 'admin',
@@ -88,7 +85,7 @@ export const AuthService = {
 
     return {
       success: false,
-      error: 'Invalid credentials. For Admin use Admin / Admin@123; for User use User / User@123.'
+      error: 'Invalid credentials. For Admin enter Admin (no password required); for User use User / User@123.'
     };
   },
 

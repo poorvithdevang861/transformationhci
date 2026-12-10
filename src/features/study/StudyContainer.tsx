@@ -169,7 +169,13 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     const updatedSession = { ...session, trials: updatedTrials };
     setSession(updatedSession);
     LocalStore.saveSession(updatedSession);
-    saveResultsToServer(updatedSession);
+    saveResultsToServer(updatedSession).then((res) => {
+      if (res.folderUrl) {
+        const withUrl = { ...updatedSession, driveFolderUrl: res.folderUrl };
+        setSession(withUrl);
+        LocalStore.saveSession(withUrl);
+      }
+    });
 
     if (trialIndex + 1 < totalTrialsCount) {
       const nextIdx = trialIndex + 1;
@@ -194,7 +200,13 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
     if (nextStep === 'done') updated.completedAt = new Date().toISOString();
     setSession(updated);
     LocalStore.saveSession(updated);
-    saveResultsToServer(updated);
+    saveResultsToServer(updated).then((res) => {
+      if (res.folderUrl) {
+        const withUrl = { ...updated, driveFolderUrl: res.folderUrl };
+        setSession(withUrl);
+        LocalStore.saveSession(withUrl);
+      }
+    });
     setStep(nextStep);
   };
 

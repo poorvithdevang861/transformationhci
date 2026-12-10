@@ -27,7 +27,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
   const handleQuickFill = (role: 'admin' | 'user') => {
     if (role === 'admin') {
       setUsername('Admin');
-      setPassword('Admin@123');
+      setPassword('');
       setError(null);
     } else {
       setUsername('User');
@@ -206,8 +206,8 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Admin@123 or User@123"
-                required
+                placeholder={username.trim().toLowerCase() === 'admin' ? 'No password required for Admin' : 'User@123'}
+                required={username.trim().toLowerCase() !== 'admin'}
                 style={{
                   width: '100%',
                   height: '42px',
