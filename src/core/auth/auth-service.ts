@@ -67,11 +67,8 @@ export const AuthService = {
       return { success: true, user };
     }
 
-    // User / Participant workflow: User / User@123
-    if (
-      trimmedUser.toLowerCase() === 'user' &&
-      (trimmedPass === 'User@123' || trimmedPass === 'user@123')
-    ) {
+    // User / Participant workflow: passwordless
+    if (trimmedUser.toLowerCase() === 'user') {
       const user: AuthUser = {
         username: 'User',
         role: 'user',

@@ -174,7 +174,7 @@ export const BoundaryOverlaySection: React.FC<BoundaryOverlaySectionProps> = ({
             >
               {sessions.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.id} ({s.trials.length} trials)
+                  {s.id} ({s.trials.length} questions)
                 </option>
               ))}
             </select>
@@ -182,7 +182,7 @@ export const BoundaryOverlaySection: React.FC<BoundaryOverlaySectionProps> = ({
 
           <div>
             <label style={{ fontSize: '0.72rem', color: 'var(--muted)', display: 'block', marginBottom: '4px' }}>
-              Puzzle Trial
+              Question
             </label>
             <select
               value={selectedPuzzleId}
@@ -190,10 +190,10 @@ export const BoundaryOverlaySection: React.FC<BoundaryOverlaySectionProps> = ({
               className="ibtn tb"
               style={{ height: '32px', minWidth: '130px', background: 'var(--panel)', padding: '0 8px' }}
             >
-              <option value="all">Trial 1 (Default)</option>
+              <option value="all">Question 1 (Default)</option>
               {trials.map((t) => (
                 <option key={t.idx} value={t.problemIdx + 1}>
-                  Trial {t.idx} (Puzzle {t.problemIdx + 1})
+                  Question {t.idx}
                 </option>
               ))}
             </select>

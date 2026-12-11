@@ -395,93 +395,113 @@ export const ProblemSetManager: React.FC<ProblemSetManagerProps> = ({
           border: '1px solid var(--line)',
           borderRadius: '10px',
           padding: '14px',
-          marginBottom: '14px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          marginBottom: '16px',
+          display: 'flex',
+          flexDirection: 'column',
           gap: '12px',
-          alignItems: 'end',
         }}
       >
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: 'var(--muted)' }}>
-          Set Name (optional)
-          <input
-            type="text"
-            placeholder="e.g. Batch 1 — 10 problems"
-            value={setName}
-            onChange={(e) => setSetName(e.target.value)}
-            style={{
-              background: 'var(--panel)',
-              border: '1px solid var(--line)',
-              borderRadius: '8px',
-              padding: '7px 10px',
-              color: 'var(--ink)',
-            }}
-          />
-        </label>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '12px',
+            alignItems: 'end',
+          }}
+        >
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: 'var(--muted)' }}>
+            Set Name (optional)
+            <input
+              type="text"
+              placeholder="e.g. Batch 1 — 10 problems"
+              value={setName}
+              onChange={(e) => setSetName(e.target.value)}
+              style={{
+                background: 'var(--panel)',
+                border: '1px solid var(--line)',
+                borderRadius: '8px',
+                padding: '7px 10px',
+                color: 'var(--ink)',
+              }}
+            />
+          </label>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: 'var(--muted)' }}>
-          Questions (.txt)
-          <input
-            type="file"
-            accept=".txt,text/plain"
-            onChange={(e) => setQFile(e.target.files?.[0] || null)}
-            style={{ fontSize: '0.8rem', color: 'var(--ink)' }}
-          />
-        </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: 'var(--muted)' }}>
+            Questions (.txt)
+            <input
+              type="file"
+              accept=".txt,text/plain"
+              onChange={(e) => setQFile(e.target.files?.[0] || null)}
+              style={{ fontSize: '0.8rem', color: 'var(--ink)' }}
+            />
+          </label>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: 'var(--muted)' }}>
-          Answers (.txt)
-          <input
-            type="file"
-            accept=".txt,text/plain"
-            onChange={(e) => setAFile(e.target.files?.[0] || null)}
-            style={{ fontSize: '0.8rem', color: 'var(--ink)' }}
-          />
-        </label>
-
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button type="button" className="ibtn tb primary" onClick={handleBuildUpload}>
-            <Icon name="i-upload" size="sm" />
-            <span>Build &amp; Save</span>
-          </button>
-          <button
-            type="button"
-            className="ibtn tb"
-            onClick={handleDownloadUploadPngs}
-            title="Download generated 2x4 question & options sheets as PNGs"
-          >
-            <Icon name="i-download" size="sm" />
-            <span>Download PNGs</span>
-          </button>
-          <button type="button" className="ibtn tb" onClick={handleLoadSample}>
-            <span>Load 15-Problem Bank</span>
-          </button>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.8rem', color: 'var(--muted)' }}>
+            Answers (.txt)
+            <input
+              type="file"
+              accept=".txt,text/plain"
+              onChange={(e) => setAFile(e.target.files?.[0] || null)}
+              style={{ fontSize: '0.8rem', color: 'var(--ink)' }}
+            />
+          </label>
         </div>
-      </div>
 
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '14px', fontSize: '0.8rem', color: 'var(--muted)' }}>
-        <span>Download .txt templates:</span>
-        <button
-          type="button"
-          className="ibtn tb"
-          onClick={() => downloadBlob(DEFAULT_4_TRANSFORM_QUESTIONS_TXT, 'template_4_transforms.txt', 'text/plain')}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '10px',
+            paddingTop: '10px',
+            borderTop: '1px solid var(--line)',
+          }}
         >
-          4-Transform Questions (.txt)
-        </button>
-        <button
-          type="button"
-          className="ibtn tb"
-          onClick={() => downloadBlob(DEFAULT_3_TRANSFORM_QUESTIONS_TXT, 'template_3_transforms.txt', 'text/plain')}
-        >
-          3-Transform Questions (.txt)
-        </button>
-        <button
-          type="button"
-          className="ibtn tb"
-          onClick={() => downloadBlob(DEFAULT_4_TRANSFORM_ANSWERS_TXT, 'template_answers.txt', 'text/plain')}
-        >
-          Answers (.txt)
-        </button>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', fontSize: '0.78rem', color: 'var(--muted)' }}>
+            <span>Templates:</span>
+            <button
+              type="button"
+              onClick={() => downloadBlob(DEFAULT_4_TRANSFORM_QUESTIONS_TXT, 'template_4_transforms.txt', 'text/plain')}
+              style={{ background: 'none', border: 0, padding: 0, color: 'var(--accent)', cursor: 'pointer', fontSize: 'inherit', textDecoration: 'underline' }}
+            >
+              4-Transform (.txt)
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadBlob(DEFAULT_3_TRANSFORM_QUESTIONS_TXT, 'template_3_transforms.txt', 'text/plain')}
+              style={{ background: 'none', border: 0, padding: 0, color: 'var(--accent)', cursor: 'pointer', fontSize: 'inherit', textDecoration: 'underline' }}
+            >
+              3-Transform (.txt)
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadBlob(DEFAULT_4_TRANSFORM_ANSWERS_TXT, 'template_answers.txt', 'text/plain')}
+              style={{ background: 'none', border: 0, padding: 0, color: 'var(--accent)', cursor: 'pointer', fontSize: 'inherit', textDecoration: 'underline' }}
+            >
+              Answers (.txt)
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="button" className="ibtn tb" onClick={handleLoadSample}>
+              <span>Load 15-Problem Bank</span>
+            </button>
+            <button
+              type="button"
+              className="ibtn tb"
+              onClick={handleDownloadUploadPngs}
+              title="Download generated 2x4 question & options sheets as PNGs"
+            >
+              <Icon name="i-download" size="sm" />
+              <span>Download PNGs</span>
+            </button>
+            <button type="button" className="ibtn tb primary" onClick={handleBuildUpload}>
+              <Icon name="i-upload" size="sm" />
+              <span>Build &amp; Save</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {statusMsg && (
@@ -504,8 +524,24 @@ export const ProblemSetManager: React.FC<ProblemSetManagerProps> = ({
 
       {/* Uploaded Sets Library */}
       <div style={{ marginBottom: '16px' }}>
-        <div className="eyebrow" style={{ marginBottom: '6px' }}>
-          Uploaded Problem Sets ({problemSets.length})
+        <div className="edge" style={{ marginBottom: '6px' }}>
+          <div className="eyebrow" style={{ margin: 0 }}>
+            Uploaded Problem Sets ({problemSets.length})
+          </div>
+          {problemSets.length > 0 && (
+            <button
+              type="button"
+              className="ibtn tb danger"
+              onClick={() => {
+                if (window.confirm(`Remove all ${problemSets.length} uploaded problem sets?`)) {
+                  problemSets.forEach((s) => onDeleteProblemSet(s.id));
+                }
+              }}
+              style={{ height: '28px', fontSize: '0.76rem', padding: '0 10px' }}
+            >
+              Clear All
+            </button>
+          )}
         </div>
         {problemSets.length === 0 ? (
           <div
@@ -526,10 +562,8 @@ export const ProblemSetManager: React.FC<ProblemSetManagerProps> = ({
               <thead>
                 <tr>
                   <th>Set Name</th>
-                  <th>Problems</th>
-                  <th>Source Files</th>
+                  <th>Questions</th>
                   <th>Uploaded</th>
-                  <th>Status</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
@@ -554,19 +588,7 @@ export const ProblemSetManager: React.FC<ProblemSetManagerProps> = ({
                       </td>
                       <td>{set.problems.length}</td>
                       <td style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
-                        {set.questionsFileName || 'questions.txt'} / {set.answersFileName || 'answers.txt'}
-                      </td>
-                      <td style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
                         {new Date(set.updatedAt || set.createdAt).toLocaleString()}
-                      </td>
-                      <td>
-                        {isActive ? (
-                          <span className="pill" style={{ background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>
-                            Active in Study
-                          </span>
-                        ) : (
-                          <span className="meta">Library</span>
-                        )}
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -582,20 +604,7 @@ export const ProblemSetManager: React.FC<ProblemSetManagerProps> = ({
                           </button>
                           <button
                             type="button"
-                            className="ibtn tb"
-                            onClick={() =>
-                              downloadBlob(
-                                JSON.stringify(set.problems, null, 2),
-                                `${set.name.replace(/[^a-z0-9_-]+/gi, '_')}.json`,
-                                'application/json'
-                              )
-                            }
-                          >
-                            JSON
-                          </button>
-                          <button
-                            type="button"
-                            className="ibtn tb"
+                            className="ibtn tb danger"
                             onClick={() => {
                               if (window.confirm(`Delete uploaded problem set "${set.name}"?`)) {
                                 onDeleteProblemSet(set.id);

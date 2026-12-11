@@ -83,7 +83,7 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
         <thead>
           <tr style={{ borderBottom: '1px solid var(--line)', textAlign: 'left', color: 'var(--faint)' }}>
             <th style={{ padding: '8px' }}>Condition</th>
-            <th style={{ padding: '8px' }}>Trials</th>
+            <th style={{ padding: '8px' }}>Questions</th>
             <th style={{ padding: '8px' }}>Accuracy</th>
             <th style={{ padding: '8px' }}>Mean Time</th>
             <th style={{ padding: '8px' }}>Mean Hints</th>

@@ -111,7 +111,10 @@ export const App: React.FC = () => {
                 />
               )}
               {currentView === 'researcher' && currentUser.role === 'admin' && (
-                <ResearcherDashboard onNavigate={setCurrentView} />
+                <ResearcherDashboard onNavigate={setCurrentView} viewMode="results" />
+              )}
+              {currentView === 'problems' && currentUser.role === 'admin' && (
+                <ResearcherDashboard onNavigate={setCurrentView} viewMode="problems" />
               )}
               {currentView === 'analytics' && currentUser.role === 'admin' && (
                 <JourneyDashboard onNavigate={setCurrentView} />

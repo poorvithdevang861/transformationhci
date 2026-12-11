@@ -19,8 +19,8 @@ var TOKEN_TTL_MS = 12 * 3600 * 1000;
 var PID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 var MAX_BODY_CHARS = 40 * 1024 * 1024;
 
-var ADMIN_ACTIONS = { listSessions: 1, getSession: 1, clearSessions: 1, saveProblemSet: 1, deleteProblemSet: 1, saveConfig: 1 };
-var WRITE_ACTIONS = { saveResults: 1, clearSessions: 1, nextId: 1, saveProblemSet: 1, deleteProblemSet: 1, saveConfig: 1 };
+var ADMIN_ACTIONS = { listSessions: 1, getSession: 1, clearSessions: 1, deleteSession: 1, saveProblemSet: 1, deleteProblemSet: 1, saveConfig: 1 };
+var WRITE_ACTIONS = { saveResults: 1, clearSessions: 1, deleteSession: 1, nextId: 1, saveProblemSet: 1, deleteProblemSet: 1, saveConfig: 1 };
 
 function doGet() {
   return out_({ ok: true, service: 'Transformation Lab storage', time: new Date().toISOString() });
@@ -132,6 +132,30 @@ var HANDLERS = {
     while (folders.hasNext()) { folders.next().setTrashed(true); n++; }
     writeFile_(root_(), 'index.json', '{}');
     return { ok: true, clearedFiles: n };
+  },
+
+  deleteSession: function (req) {
+    var ids = Array.isArray(req.ids) ? req.ids : (req.id ? [req.id] : []);
+    if (ids.length === 0) return { ok: false, error: 'Missing participant id(s)' };
+    var sessions = sub_('sessions');
+    var root = root_();
+    var index = readJson_(root, 'index.json', {});
+    var deleted = 0;
+
+    ids.forEach(function (rawId) {
+      var pid = String(rawId || '');
+      if (!PID_RE.test(pid)) return;
+      var partIt = sessions.getFoldersByName(pid);
+      while (partIt.hasNext()) { partIt.next().setTrashed(true); deleted++; }
+      ['session_' + pid + '.json', 'results_' + pid + '.txt'].forEach(function (fname) {
+        var fit = sessions.getFilesByName(fname);
+        while (fit.hasNext()) { fit.next().setTrashed(true); deleted++; }
+      });
+      if (index[pid]) { delete index[pid]; }
+    });
+
+    writeFile_(root, 'index.json', JSON.stringify(index));
+    return { ok: true, deleted: deleted };
   },
 
   // Server-side numbering so two laptops never both become P-ID001.

@@ -78,7 +78,7 @@ export function formatSessionResultsTxt(s: ExperimentSession): string {
   lines.push('');
 
   // Per-trial Breakdown
-  lines.push('2. TRIAL-BY-TRIAL PERFORMANCE & GAZE ATTENTION');
+  lines.push('2. QUESTION-BY-QUESTION PERFORMANCE & GAZE ATTENTION');
   lines.push(subSep);
   trials.forEach((t, i) => {
     lines.push(`[Puzzle ${i + 1}] Result: ${t.correct ? 'CORRECT' : 'INCORRECT'} (Choice: Option ${t.choice ?? '-'}, Answer: Option ${t.answer})`);

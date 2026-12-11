@@ -110,17 +110,17 @@ export const HeatmapDialog: React.FC<HeatmapDialogProps> = ({ session, onClose }
             type="button"
             className="ibtn tb"
             onClick={onClose}
-            style={{ height: '32px', padding: '0 10px', borderRadius: '7px' }}
+            style={{ height: '32px', width: '32px', padding: 0, borderRadius: '7px', justifyContent: 'center' }}
+            aria-label="Return to sessions list"
             title="Return to sessions list"
           >
             <Icon name="i-arrow-left" size="sm" />
-            <span>Back</span>
           </button>
-          <span className="lbl" style={{ marginLeft: '4px' }}>Trial:</span>
+          <span className="lbl" style={{ marginLeft: '4px' }}>Question:</span>
           <SegmentedControl<number>
             value={selectedTrialIdx}
             onChange={setSelectedTrialIdx}
-            options={trials.map((_, i) => ({ value: i, label: `Puzzle ${i + 1}` }))}
+            options={trials.map((_, i) => ({ value: i, label: `Question ${i + 1}` }))}
           />
         </div>
 

@@ -63,6 +63,15 @@ export async function clearSessionsOnServer(): Promise<{ ok: boolean }> {
   }
 }
 
+export async function deleteSessionsOnServer(ids: string[]): Promise<{ ok: boolean }> {
+  try {
+    await callApi('deleteSession', { ids });
+    return { ok: true };
+  } catch {
+    return { ok: false };
+  }
+}
+
 export async function fetchNextParticipantId(): Promise<string | null> {
   try {
     const data = await callApi<{ id?: string }>('nextId');

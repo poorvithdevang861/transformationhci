@@ -268,6 +268,25 @@ class ExperimentServer(http.server.SimpleHTTPRequestHandler):
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(json.dumps({"ok": False, "error": str(e)}).encode("utf-8"))
+        elif parsed.path == "/api/sessions/delete":
+            content_length = int(self.headers.get("Content-Length", 0))
+            post_body = self.rfile.read(content_length)
+            try:
+                body = json.loads(post_body.decode("utf-8"))
+                ids = body.get("ids") or ([body["id"]] if body.get("id") else [])
+                deleted_count = 0
+                if os.path.exists(RESULTS_DIR) and ids:
+                    for fname in os.listdir(RESULTS_DIR):
+                        for pid in ids:
+                            if fname in (f"session_{pid}.json", f"results_{pid}.txt") or fname.startswith(f"session_{pid}_") or fname.startswith(f"results_{pid}_"):
+                                try:
+                                    os.remove(os.path.join(RESULTS_DIR, fname))
+                                    deleted_count += 1
+                                except Exception:
+                                    pass
+                self._send_json(200, {"ok": True, "deletedFiles": deleted_count})
+            except Exception as e:
+                self._send_json(500, {"ok": False, "error": str(e)})
         elif parsed.path == "/api/clear-sessions":
             # Remove all saved participant files and reset master results.txt
             cleared_count = 0

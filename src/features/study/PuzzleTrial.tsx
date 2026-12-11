@@ -99,7 +99,7 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
             </button>
           )}
           <span className="eyebrow" style={{ margin: 0, fontWeight: 600 }}>
-            Trial {trialNumber} of {totalTrials}
+            Question {trialNumber} of {totalTrials}
           </span>
           <span style={{ color: 'var(--line-strong)' }}>|</span>
           <span className="meta" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -162,7 +162,7 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
         <section className="panel qpanel" style={{ minWidth: 0 }}>
           <div className="phead" style={{ marginBottom: '12px' }}>
             <div>
-              <span className="eyebrow">Problem {trialNumber}</span>
+              <span className="eyebrow">Question {trialNumber}</span>
               <h2 className="ptitle">Which figure completes A : B :: C : ?</h2>
             </div>
             <span className="pill">
@@ -299,7 +299,7 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
                 onClick={() => setShowInstructionsModal(false)}
                 style={{ height: '36px', padding: '0 16px', borderRadius: '8px' }}
               >
-                <span>Back to Trial</span>
+                <span>Back to Question</span>
               </button>
             </div>
           </div>

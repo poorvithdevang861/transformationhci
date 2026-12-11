@@ -206,17 +206,19 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                 type="button"
                 className="ibtn tb"
                 onClick={onBack}
+                aria-label="Back"
+                title="Back"
                 style={{
                   height: '40px',
-                  padding: '0 14px',
+                  width: '40px',
+                  padding: 0,
                   borderRadius: '10px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px'
+                  justifyContent: 'center',
                 }}
               >
                 <Icon name="i-arrow-left" size="sm" />
-                <span>Back</span>
               </button>
             )}
           </div>

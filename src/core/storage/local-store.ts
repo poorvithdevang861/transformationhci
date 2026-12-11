@@ -96,6 +96,15 @@ export class LocalStore {
     }
   }
 
+  public static deleteSessions(ids: string[]) {
+    const idSet = new Set(ids);
+    const remaining = this.getSessions().filter((s) => !idSet.has(s.id));
+    try {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(remaining));
+    } catch {}
+    callApi('deleteSession', { ids }).catch(() => {});
+  }
+
   public static clearAllSessions() {
     ['ta-sessions-v2', 'ta_sessions', 'ta_results', 'sessions', 'ta-last-pid-idx'].forEach((k) => {
       try {

@@ -34,20 +34,17 @@ export const HintControls: React.FC<HintControlsProps> = ({
           className="ibtn tb"
           onClick={onPrev}
           disabled={atFirst}
-          aria-label="Previous step"
-          title="Previous step"
+          aria-label="Previous hint"
+          title="Previous hint"
           style={{
-            minWidth: '84px',
+            width: '38px',
             height: '38px',
-            padding: '0 12px',
+            padding: 0,
             borderRadius: '10px',
             justifyContent: 'center',
-            gap: '6px',
-            fontWeight: 500,
           }}
         >
           <Icon name="i-prev" size="sm" />
-          <span>Prev</span>
         </button>
 
         {isAnimated && (

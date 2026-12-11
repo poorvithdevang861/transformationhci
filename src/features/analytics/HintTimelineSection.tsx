@@ -317,7 +317,7 @@ export const HintTimelineSection: React.FC<HintTimelineSectionProps> = ({
                       : isAnsView
                       ? 'Option Viewed'
                       : isComplete
-                      ? 'Trial Completed'
+                      ? 'Question Completed'
                       : 'Boundary Transition'}
                   </span>
 
@@ -425,7 +425,7 @@ export const HintTimelineSection: React.FC<HintTimelineSectionProps> = ({
                 </div>
               </div>
               <div>
-                <span className="eyebrow">Elapsed In Trial</span>
+                <span className="eyebrow">Elapsed In Question</span>
                 <div style={{ color: 'var(--muted)', marginTop: '2px' }}>
                   {(inspectedEvent.elapsed_time / 1000).toFixed(2)}s ({inspectedEvent.elapsed_time} ms)
                 </div>

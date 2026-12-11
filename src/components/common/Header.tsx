@@ -3,7 +3,7 @@ import { Icon } from './Icon';
 import { HeroPuzzleIllustration } from './HeroPuzzleIllustration';
 import { AuthUser } from '../../core/auth/auth-service';
 
-export type AppView = 'study' | 'researcher' | 'analytics';
+export type AppView = 'study' | 'researcher' | 'problems' | 'analytics';
 
 interface HeaderProps {
   currentView: AppView;
@@ -97,6 +97,15 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Icon name="i-chart" size="sm" />
               <span>Researcher</span>
+            </button>
+            <button
+              type="button"
+              className={`ibtn tb ${currentView === 'problems' ? 'primary' : ''}`}
+              onClick={() => onNavigate('problems')}
+              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
+            >
+              <Icon name="i-upload" size="sm" />
+              <span>Problem Sets &amp; Hint Builder</span>
             </button>
             <button
               type="button"

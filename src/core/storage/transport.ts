@@ -28,6 +28,7 @@ export type ApiAction =
   | 'listSessions'
   | 'getSession'
   | 'clearSessions'
+  | 'deleteSession'
   | 'nextId'
   | 'getProblemSets'
   | 'saveProblemSet'
@@ -48,6 +49,7 @@ function localRoute(action: ApiAction, p: Record<string, any>): LocalRoute {
     case 'listSessions': return { method: 'GET', url: p.full ? '/api/sessions?full=1' : '/api/sessions' };
     case 'getSession': return { method: 'GET', url: `/api/sessions/${encodeURIComponent(p.id)}` };
     case 'clearSessions': return { method: 'POST', url: '/api/clear-sessions', body: {} };
+    case 'deleteSession': return { method: 'POST', url: '/api/sessions/delete', body: { ids: p.ids } };
     case 'nextId': return { method: 'GET', url: '/api/next-participant-id' };
     case 'getProblemSets': return { method: 'GET', url: '/api/problem-sets' };
     case 'saveProblemSet': return { method: 'POST', url: '/api/problem-sets', body: p.set };

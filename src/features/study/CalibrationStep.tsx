@@ -570,10 +570,11 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                 type="button"
                 className="ibtn tb"
                 onClick={onBack}
-                style={{ height: '32px', padding: '0 12px', borderRadius: '6px', fontSize: '0.8rem' }}
+                aria-label="Back"
+                title="Back"
+                style={{ height: '32px', width: '32px', padding: 0, borderRadius: '6px', justifyContent: 'center' }}
               >
                 <Icon name="i-arrow-left" size="sm" />
-                <span>Back</span>
               </button>
             )}
 
@@ -606,7 +607,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                   fontWeight: 600
                 }}
               >
-                <span>Begin Trial 1</span>
+                <span>Begin Question 1</span>
                 <Icon name="i-arrow" size="sm" />
               </button>
             )}
@@ -627,7 +628,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                 }}
                 title="Proceed directly to trials"
               >
-                <span>Proceed to Trial 1</span>
+                <span>Proceed to Question 1</span>
                 <Icon name="i-arrow" size="sm" />
               </button>
             )}

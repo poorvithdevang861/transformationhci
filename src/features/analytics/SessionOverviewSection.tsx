@@ -80,7 +80,7 @@ export const SessionOverviewSection: React.FC<SessionOverviewSectionProps> = ({ 
             </span>
           </div>
           <span style={{ fontSize: '0.76rem', color: 'var(--muted)' }}>
-            Real recorded trials will automatically appear here once completed.
+            Real recorded questions will automatically appear here once completed.
           </span>
         </div>
       )}
