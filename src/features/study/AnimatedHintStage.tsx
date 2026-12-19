@@ -40,13 +40,19 @@ export const AnimatedHintStage: React.FC<AnimatedHintStageProps> = ({
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
           alignItems: 'center',
-          gap: '12px',
+          gap: '16px',
           minHeight: '150px',
         }}
       >
         <div className="hfig" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-          <svg className="box" viewBox="0 0 152 152" role="img" aria-label="Figure A, animated transformation">
-            <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" />
+          <svg
+            className="box"
+            viewBox="0 0 152 152"
+            role="img"
+            aria-label="Figure A, animated transformation"
+            style={{ border: 'none', background: 'transparent' }}
+          >
+            <rect x="1" y="1" width="150" height="150" rx="8" fill="#fff" stroke="#334155" strokeWidth="1.5" />
             {animatedShapes.map((s, idx) => (
               <path
                 key={idx}
@@ -65,8 +71,14 @@ export const AnimatedHintStage: React.FC<AnimatedHintStageProps> = ({
         <Icon name="i-arrow" style={{ color: 'var(--faint)', flex: 'none' }} />
 
         <div className="hfig goal" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-          <svg className="box" viewBox="0 0 152 152" role="img" aria-label="Goal Figure B">
-            <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" />
+          <svg
+            className="box"
+            viewBox="0 0 152 152"
+            role="img"
+            aria-label="Goal Figure B"
+            style={{ border: 'none', background: 'transparent' }}
+          >
+            <rect x="1" y="1" width="150" height="150" rx="8" fill="#fff" stroke="#334155" strokeWidth="1.5" />
             {goalShapes.map((s, idx) => (
               <path
                 key={idx}

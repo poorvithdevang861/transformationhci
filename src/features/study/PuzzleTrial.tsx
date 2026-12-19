@@ -7,8 +7,6 @@ import { PuzzleFigures } from './PuzzleFigures';
 import { CandidatePicker } from './CandidatePicker';
 import { HintPlayer } from './HintPlayer';
 import { Icon } from '../../components/common/Icon';
-import { CalibrationModal } from './CalibrationModal';
-import { Modal } from '../../components/common/Modal';
 import { journeyTracker } from '../../core/gaze/journey-tracker';
 
 interface PuzzleTrialProps {
@@ -62,9 +60,6 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
 
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
-  const [showBoundaries, setShowBoundaries] = useState(false);
-  const [showCalibModal, setShowCalibModal] = useState(false);
-  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
 
   useEffect(() => {
     setSelectedOption(null);
@@ -86,98 +81,41 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
         }}
       >
         <div className="l" style={{ gap: '10px', alignItems: 'center' }}>
-          {onExitStudy && (
-            <button
-              type="button"
-              className="ibtn tb"
-              onClick={onExitStudy}
-              style={{ height: '26px', fontSize: '0.76rem', padding: '0 8px', borderRadius: '6px' }}
-              title="Exit study session and return to home"
-            >
-              <Icon name="i-arrow-left" size="sm" />
-              <span>Exit</span>
-            </button>
-          )}
           <span className="eyebrow" style={{ margin: 0, fontWeight: 600 }}>
             Question {trialNumber} of {totalTrials}
           </span>
-          <span style={{ color: 'var(--line-strong)' }}>|</span>
-          <span className="meta" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+        </div>
+
+        <div className="r" style={{ alignItems: 'center' }}>
+          <span
+            className="meta"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '0.8rem',
+              fontWeight: 500
+            }}
+          >
             <span className="live-dot" />
             <span>Eye tracking active</span>
           </span>
-        </div>
-
-        <div className="r" style={{ gap: '8px' }}>
-          <button
-            type="button"
-            className={`ibtn tb ${showBoundaries ? 'active' : ''}`}
-            style={{
-              height: '28px',
-              fontSize: '0.78rem',
-              padding: '0 10px',
-              borderRadius: '7px',
-              background: showBoundaries ? 'var(--raised)' : undefined,
-              borderColor: showBoundaries ? 'var(--ink)' : undefined
-            }}
-            onClick={() => setShowBoundaries((prev) => !prev)}
-            title="Toggle defined Area of Interest (AOI) boundaries"
-          >
-            <Icon name="i-layers" size="sm" />
-            <span>Boundaries</span>
-          </button>
-          <button
-            type="button"
-            className="ibtn tb"
-            style={{ height: '28px', fontSize: '0.78rem', padding: '0 10px', borderRadius: '7px' }}
-            onClick={() => setShowInstructionsModal(true)}
-            title="Review study instructions"
-          >
-            <Icon name="i-book-open" size="sm" />
-            <span>Instructions</span>
-          </button>
-          <button
-            type="button"
-            className="ibtn tb"
-            style={{ height: '28px', fontSize: '0.78rem', padding: '0 10px', borderRadius: '7px' }}
-            onClick={() => setShowCalibModal(true)}
-            title="Recalibrate 9-point eye tracker"
-          >
-            <Icon name="i-target" size="sm" />
-            <span>Calibrate</span>
-          </button>
         </div>
       </div>
 
       {/* Main Study Grid with calibrated AOI boundaries */}
       <div
-        className={`qgrid ${showBoundaries ? 'show-mapped-boundaries' : ''}`}
+        className="qgrid"
         style={{
           display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.25fr) minmax(0, 0.95fr)',
-          gap: '16px',
+          gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.9fr)',
+          gap: '24px',
           alignItems: 'stretch'
         }}
       >
-        <section className="panel qpanel" style={{ minWidth: 0 }}>
-          <div className="phead" style={{ marginBottom: '12px' }}>
-            <div>
-              <span className="eyebrow">Question {trialNumber}</span>
-              <h2 className="ptitle">Which figure completes A : B :: C : ?</h2>
-            </div>
-            <span className="pill">
-              <Icon
-                name={
-                  condition === 'animated'
-                    ? 'i-puzzle-anim'
-                    : condition === 'mixed'
-                    ? 'i-puzzle-mixed'
-                    : 'i-puzzle-static'
-                }
-                size="sm"
-              />
-              {condition === 'animated' ? 'Animated' : condition === 'mixed' ? 'Mixed' : 'Static'}
-            </span>
+        <section className="panel qpanel" style={{ minWidth: 0, padding: '22px 26px' }}>
+          <div className="phead" style={{ marginBottom: '14px' }}>
+            <h2 className="ptitle" style={{ margin: 0 }}>A : B :: C : ?</h2>
           </div>
 
           <PuzzleFigures
@@ -199,23 +137,17 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
             }}
           />
 
-          <div className="edge" style={{ marginTop: '16px', borderTop: '1px solid var(--line)', paddingTop: '12px' }}>
-            <div className="l meta">
-              <Icon name="i-pointer" size="sm" />
-              <span>{selectedOption ? `Option ${selectedOption} selected` : 'Select an option to confirm'}</span>
-            </div>
-            <div className="r">
-              <button
-                type="button"
-                className="ibtn tb primary"
-                disabled={selectedOption === null}
-                onClick={() => selectedOption !== null && onAnswerConfirmed(selectedOption, hintsUsed)}
-                style={{ borderRadius: '8px' }}
-              >
-                <Icon name="i-check" />
-                <span>Confirm answer</span>
-              </button>
-            </div>
+          <div className="edge" style={{ marginTop: '18px', borderTop: '1px solid var(--line)', paddingTop: '14px', justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              className="ibtn tb primary"
+              disabled={selectedOption === null}
+              onClick={() => selectedOption !== null && onAnswerConfirmed(selectedOption, hintsUsed)}
+              style={{ borderRadius: '8px', padding: '0 18px', height: '38px', fontSize: '0.92rem' }}
+            >
+              <Icon name="i-check" />
+              <span>Confirm answer</span>
+            </button>
           </div>
         </section>
 
@@ -240,71 +172,6 @@ export const PuzzleTrial: React.FC<PuzzleTrialProps> = ({
           />
         </section>
       </div>
-
-      {showCalibModal && (
-        <CalibrationModal
-          isOpen={showCalibModal}
-          onClose={() => setShowCalibModal(false)}
-        />
-      )}
-
-      {showInstructionsModal && (
-        <Modal
-          isOpen={showInstructionsModal}
-          onClose={() => setShowInstructionsModal(false)}
-          title="Visual Reasoning Procedure"
-          eyebrow="Study instructions"
-          width="540px"
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
-              You are solving 15 geometric analogy puzzles (5 animated, 5 static text, 5 mixed clues). Infer how Figure A transforms into Figure B, and apply the same rules to Figure C.
-            </p>
-
-            <div
-              style={{
-                background: 'var(--sunken)',
-                border: '1px solid var(--line)',
-                borderRadius: '12px',
-                padding: '16px 18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px'
-              }}
-            >
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '0.88rem' }}>
-                <span style={{ color: 'var(--accent)', fontWeight: 600 }}>1.</span>
-                <span style={{ color: 'var(--fg)', lineHeight: 1.45 }}>
-                  Observe figures <b>A</b>, <b>B</b>, and <b>C</b> on the left screen.
-                </span>
-              </div>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '0.88rem' }}>
-                <span style={{ color: 'var(--accent)', fontWeight: 600 }}>2.</span>
-                <span style={{ color: 'var(--fg)', lineHeight: 1.45 }}>
-                  Use the transformation clues on the right if you need guidance.
-                </span>
-              </div>
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '0.88rem' }}>
-                <span style={{ color: 'var(--accent)', fontWeight: 600 }}>3.</span>
-                <span style={{ color: 'var(--fg)', lineHeight: 1.45 }}>
-                  Select candidate Option 1–4 and click <b>Confirm answer</b> when ready.
-                </span>
-              </div>
-            </div>
-
-            <div className="edge" style={{ marginTop: '8px', justifyContent: 'flex-end' }}>
-              <button
-                type="button"
-                className="ibtn primary"
-                onClick={() => setShowInstructionsModal(false)}
-                style={{ height: '36px', padding: '0 16px', borderRadius: '8px' }}
-              >
-                <span>Back to Question</span>
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 };

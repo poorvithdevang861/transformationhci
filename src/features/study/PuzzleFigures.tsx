@@ -40,21 +40,36 @@ export const PuzzleFigures: React.FC<PuzzleFiguresProps> = ({
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-            gap: '10px',
+            gap: '18px',
           }}
         >
           {letters.map((letter, idx) => {
-            const isB = letter === 'B';
             const isD = letter === 'D';
             const shapes = panels[idx];
             return (
               <div
                 key={letter}
-                className={`cell fig ${isB ? 'target' : isD ? 'answer' : ''}`}
+                className={`cell fig ${isD ? 'answer' : ''}`}
                 data-aoi={`fig-${letter}`}
               >
-                <svg className="box" viewBox="0 0 152 152" role="img" aria-label={`Figure ${letter}`}>
-                  <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" strokeDasharray={isD ? '4 3' : undefined} />
+                <svg
+                  className="box"
+                  viewBox="0 0 152 152"
+                  role="img"
+                  aria-label={`Figure ${letter}`}
+                  style={{ border: 'none', background: 'transparent' }}
+                >
+                  <rect
+                    x="1"
+                    y="1"
+                    width="150"
+                    height="150"
+                    rx="8"
+                    fill="#fff"
+                    stroke="#334155"
+                    strokeWidth="1.5"
+                    strokeDasharray={isD ? '5 4' : undefined}
+                  />
                   {shapes ? (
                     shapes.map((s, sIdx) => (
                       <path
@@ -101,7 +116,7 @@ export const PuzzleFigures: React.FC<PuzzleFiguresProps> = ({
               inset: 0,
               display: 'grid',
               gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: '10px',
+              gap: '18px',
               padding: '4px'
             }}
           >
@@ -171,18 +186,17 @@ export const PuzzleFigures: React.FC<PuzzleFiguresProps> = ({
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          gap: '10px'
+          gap: '18px'
         }}
       >
         {letters.map((letter, idx) => {
-          const isB = letter === 'B';
           const isD = letter === 'D';
           const shapes = idx < 2 ? spec.A : spec.C;
 
           return (
             <div
               key={letter}
-              className={`cell fig ${isB ? 'target' : isD ? 'answer' : ''}`}
+              className={`cell fig ${isD ? 'answer' : ''}`}
               data-aoi={`fig-${letter}`}
             >
               <svg className="box" viewBox="0 0 100 100" role="img" aria-label={`Figure ${letter}`}>

@@ -4,7 +4,7 @@
    ========================================================================== */
 
 .shell {
-  max-width: 1200px;
+  max-width: min(1680px, 96vw);
   margin: 0 auto;
   width: 100%;
   display: flex;
@@ -342,8 +342,8 @@
 /* Puzzle layout: rock-solid alignment to prevent swaying */
 .qgrid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+  gap: 24px;
   align-items: start;
   flex: 1;
   width: 100%;
@@ -373,7 +373,7 @@
 .figs.svg {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 18px;
 }
 
 .fig {
@@ -426,7 +426,7 @@
 .opts4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: 18px;
 }
 
 .qfoot {
@@ -537,13 +537,13 @@
 
 .hfig svg.box {
   width: 100%;
-  max-width: 220px;
+  max-width: 320px;
   height: auto;
   aspect-ratio: 1;
   display: block;
   background: var(--sunken);
   border-radius: 8px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line-strong);
 }
 
 .hint-text {

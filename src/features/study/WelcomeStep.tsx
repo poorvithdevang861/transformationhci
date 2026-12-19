@@ -18,7 +18,7 @@ export const WelcomeStep: React.FC<WelcomeStepProps> = ({ onStart }) => {
   ] as const;
 
   return (
-    <div style={{ maxWidth: '540px', margin: '32px auto', width: '100%' }}>
+    <div style={{ maxWidth: '580px', margin: '32px auto', width: '100%' }}>
       <div
         className="panel"
         style={{

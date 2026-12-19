@@ -28,12 +28,7 @@ export const CandidatePicker: React.FC<CandidatePickerProps> = ({
 
   if (uploadedOptions) {
     return (
-      <div className="choose" data-aoi="choose-d" style={{ marginTop: '14px' }}>
-        <div className="edge" style={{ marginBottom: '8px' }}>
-          <span className="lbl">Answer choices</span>
-          <span className="meta">{selectedOption ? `Selected: Option ${selectedOption}` : 'Choose 1–4'}</span>
-        </div>
-
+      <div className="choose" data-aoi="choose-d" style={{ marginTop: '18px' }}>
         <div
           className="opts4"
           role="radiogroup"
@@ -41,7 +36,7 @@ export const CandidatePicker: React.FC<CandidatePickerProps> = ({
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-            gap: '10px',
+            gap: '18px',
           }}
         >
           {options.map((num, idx) => {
@@ -73,8 +68,17 @@ export const CandidatePicker: React.FC<CandidatePickerProps> = ({
                     cursor: disabled ? 'default' : 'pointer',
                   }}
                 >
-                  <svg viewBox="0 0 152 152" role="img" aria-label={`Option ${num}`} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '6px' }}>
-                    <rect x=".5" y=".5" width="151" height="151" fill="#fff" stroke="#222" />
+                  <svg viewBox="0 0 152 152" role="img" aria-label={`Option ${num}`} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '8px' }}>
+                    <rect
+                      x="1"
+                      y="1"
+                      width="150"
+                      height="150"
+                      rx="8"
+                      fill="#fff"
+                      stroke={isSelected ? 'var(--accent, #2563eb)' : '#334155'}
+                      strokeWidth={isSelected ? '2.5' : '1.5'}
+                    />
                     {shapes.map((s, sIdx) => (
                       <path
                         key={sIdx}
@@ -103,12 +107,7 @@ export const CandidatePicker: React.FC<CandidatePickerProps> = ({
   }
 
   return (
-    <div className="choose" data-aoi="choose-d" style={{ marginTop: '14px' }}>
-      <div className="edge" style={{ marginBottom: '8px' }}>
-        <span className="lbl">Answer choices</span>
-        <span className="meta">{selectedOption ? `Selected: Option ${selectedOption}` : 'Choose 1–4'}</span>
-      </div>
-
+    <div className="choose" data-aoi="choose-d" style={{ marginTop: '18px' }}>
       <div
         className="opts4"
         role="radiogroup"
@@ -116,7 +115,7 @@ export const CandidatePicker: React.FC<CandidatePickerProps> = ({
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-          gap: '10px',
+          gap: '18px',
           ['--img' as string]: bgUrl
         } as React.CSSProperties}
       >

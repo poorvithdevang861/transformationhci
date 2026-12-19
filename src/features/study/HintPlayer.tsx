@@ -118,7 +118,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
       <div
         className="panel hpanel"
         data-aoi="hint-panel"
-        style={{ height: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column' }}
+        style={{ height: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column', padding: '22px 26px' }}
       >
         <div className="hint-head" style={{ marginBottom: '12px' }}>
           <div>
@@ -181,7 +181,7 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
     <div
       className={`panel hpanel ${condition}`}
       data-aoi="hint-panel"
-      style={{ height: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column' }}
+      style={{ height: '100%', minHeight: '360px', flex: 1, display: 'flex', flexDirection: 'column', padding: '22px 26px' }}
     >
       <div className="hint-head" style={{ marginBottom: '10px', minHeight: '64px' }}>
         <div style={{ minWidth: 0, flex: 1 }}>
@@ -202,15 +202,11 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
             fontVariantNumeric: 'tabular-nums'
           }}
         >
-          {view === front && curElapsed < targetWin ? (
+          {view === front && curElapsed < targetWin && (
             <>
               <Icon name="i-timer" size="sm" />
               <span>{`${remainingSec}s`}</span>
             </>
-          ) : view < front ? (
-            <span>Earlier clue</span>
-          ) : (
-            <span>Unlocked</span>
           )}
         </div>
       </div>
@@ -242,11 +238,6 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
                 <><b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}</>
               )}
             </p>
-            {(uploadedProblem ? view > 0 : curHint.step > 0) && (
-              <p className="hwhich meta" style={{ margin: '4px 0 0', fontSize: '0.74rem' }}>
-                Follows earlier transformation on these shapes
-              </p>
-            )}
           </div>
         </div>
       ) : (
@@ -262,9 +253,6 @@ export const HintPlayer: React.FC<HintPlayerProps> = ({
               <><b>{sideName} ({curHint.shape}):</b> {opSay(curHint.op)}</>
             )}
           </p>
-          {(uploadedProblem ? view > 0 : curHint.step > 0) && (
-            <p className="hwhich meta">Follows earlier transformation on these shapes</p>
-          )}
         </div>
       )}
 
