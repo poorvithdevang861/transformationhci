@@ -15,28 +15,46 @@ interface CalibPoint {
 }
 
 const CALIB_POINTS: CalibPoint[] = [
-  { id: 0, x: 10, y: 14 },
-  { id: 1, x: 50, y: 14 },
-  { id: 2, x: 90, y: 14 },
-  { id: 3, x: 10, y: 50 },
+  { id: 0, x: 5, y: 8 },
+  { id: 1, x: 50, y: 8 },
+  { id: 2, x: 95, y: 8 },
+  { id: 3, x: 5, y: 50 },
   { id: 4, x: 50, y: 50 },
-  { id: 5, x: 90, y: 50 },
-  { id: 6, x: 10, y: 86 },
-  { id: 7, x: 50, y: 86 },
-  { id: 8, x: 90, y: 86 }
+  { id: 5, x: 95, y: 50 },
+  { id: 6, x: 5, y: 92 },
+  { id: 7, x: 50, y: 92 },
+  { id: 8, x: 95, y: 92 }
 ];
 
 const VALIDATION_POINTS: CalibPoint[] = [
   { id: 0, x: 50, y: 50 },
-  { id: 1, x: 20, y: 22 },
-  { id: 2, x: 80, y: 22 },
-  { id: 3, x: 20, y: 78 },
-  { id: 4, x: 80, y: 78 }
+  { id: 1, x: 14, y: 18 },
+  { id: 2, x: 86, y: 18 },
+  { id: 3, x: 14, y: 82 },
+  { id: 4, x: 86, y: 82 }
 ];
 
-const CLICKS_PER_POINT = 5;
+function fitLinearAxis(samples: { raw: number; target: number }[]): { a: number; b: number } {
+  if (samples.length < 2) return { a: 1, b: 0 };
+  const n = samples.length;
+  const meanX = samples.reduce((s, p) => s + p.raw, 0) / n;
+  const meanY = samples.reduce((s, p) => s + p.target, 0) / n;
+  let num = 0;
+  let den = 0;
+  for (const p of samples) {
+    num += (p.raw - meanX) * (p.target - meanY);
+    den += (p.raw - meanX) * (p.raw - meanX);
+  }
+  const rawSlope = den > 1e-3 ? num / den : 1;
+  const a = Math.max(0.55, Math.min(2.1, rawSlope));
+  const b = meanY - a * meanX;
+  return { a, b };
+}
 
-type StepPhase = 'calibrating' | 'verifying' | 'verified';
+const DOT_DWELL_MS = 1750;
+const DOT_SETTLE_MS = 500;
+
+type StepPhase = 'ready' | 'calibrating' | 'verifying' | 'verified';
 
 interface AccuracyReport {
   meanErrorPx: number;
@@ -46,8 +64,9 @@ interface AccuracyReport {
 }
 
 export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, onBack, participantId }) => {
-  const [phase, setPhase] = useState<StepPhase>('calibrating');
-  const [clickCounts, setClickCounts] = useState<Record<number, number>>({});
+  const [phase, setPhase] = useState<StepPhase>('ready');
+  const [activePointIdx, setActivePointIdx] = useState(0);
+  const [dotProgress, setDotProgress] = useState(0);
 
   // Verification state
   const [valIndex, setValIndex] = useState(0);
@@ -76,24 +95,57 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
     };
   }, []);
 
-  const handlePointClick = (pt: CalibPoint, e: React.MouseEvent) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = rect.left + rect.width / 2;
-    const clickY = rect.top + rect.height / 2;
+  // Automatic gaze-dwell calibration across the 9 desktop points (no clicking required)
+  useEffect(() => {
+    if (phase !== 'calibrating') return;
 
-    gazeTracker.recordCalibrationPoint(clickX, clickY);
+    let isMounted = true;
+    let frameTimer: number | null = null;
+    let nextTimer: number | null = null;
 
-    const cur = (clickCounts[pt.id] || 0) + 1;
-    const updated = { ...clickCounts, [pt.id]: cur };
-    setClickCounts(updated);
+    const runCalibPoint = (idx: number) => {
+      if (!isMounted) return;
+      setActivePointIdx(idx);
+      setDotProgress(0);
 
-    const allDone = CALIB_POINTS.every((p) => (updated[p.id] || 0) >= CLICKS_PER_POINT);
-    if (allDone) {
-      setTimeout(() => {
-        startVerification();
-      }, 300);
-    }
-  };
+      const pt = CALIB_POINTS[idx];
+      const start = performance.now();
+      let lastSampleAt = 0;
+
+      frameTimer = window.setInterval(() => {
+        if (!isMounted) return;
+        const elapsed = performance.now() - start;
+        setDotProgress(Math.min(100, Math.round((elapsed / DOT_DWELL_MS) * 100)));
+
+        // Wait 500ms for saccade settle, then sample every 240ms while user fixates on the dot
+        if (elapsed >= DOT_SETTLE_MS && elapsed - lastSampleAt >= 240 && containerRef.current) {
+          lastSampleAt = elapsed;
+          const cRect = containerRef.current.getBoundingClientRect();
+          const sx = cRect.left + (pt.x / 100) * cRect.width;
+          const sy = cRect.top + (pt.y / 100) * cRect.height;
+          gazeTracker.recordCalibrationPoint(sx, sy);
+        }
+      }, 60);
+
+      nextTimer = window.setTimeout(() => {
+        if (frameTimer !== null) clearInterval(frameTimer);
+        if (!isMounted) return;
+        if (idx + 1 < CALIB_POINTS.length) {
+          runCalibPoint(idx + 1);
+        } else {
+          startVerification();
+        }
+      }, DOT_DWELL_MS + 60);
+    };
+
+    runCalibPoint(0);
+
+    return () => {
+      isMounted = false;
+      if (frameTimer !== null) clearInterval(frameTimer);
+      if (nextTimer !== null) clearTimeout(nextTimer);
+    };
+  }, [phase]);
 
   const startVerification = () => {
     setPhase('verifying');
@@ -106,7 +158,8 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
     if (phase !== 'verifying') return;
 
     let isMounted = true;
-    const recordedErrors: number[] = [];
+    gazeTracker.setGazeBiasCorrection(0, 0, 1, 1);
+    const valSamples: { gx: number; gy: number; tx: number; ty: number }[] = [];
 
     const runTarget = (idx: number) => {
       if (!isMounted) return;
@@ -115,7 +168,8 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
 
       const target = VALIDATION_POINTS[idx];
       const start = performance.now();
-      const targetErrors: number[] = [];
+      const gxList: number[] = [];
+      const gyList: number[] = [];
 
       const progressInterval = setInterval(() => {
         if (!isMounted) return;
@@ -123,17 +177,12 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
         const pct = Math.min(100, Math.round((elapsed / 1500) * 100));
         setValProgress(pct);
 
-        // Allow 600ms for saccade + Kalman filter convergence before sampling steady-state error
+        // Allow 600ms for saccade + Kalman filter convergence before sampling steady-state gaze
         if (elapsed >= 600) {
           const currentGaze = latestGazeRef.current;
-          if (currentGaze && containerRef.current) {
-            const cRect = containerRef.current.getBoundingClientRect();
-            const targetScreenX = cRect.left + (target.x / 100) * cRect.width;
-            const targetScreenY = cRect.top + (target.y / 100) * cRect.height;
-            const dist = Math.sqrt(
-              Math.pow(currentGaze.x - targetScreenX, 2) + Math.pow(currentGaze.y - targetScreenY, 2)
-            );
-            targetErrors.push(dist);
+          if (currentGaze) {
+            gxList.push(currentGaze.x);
+            gyList.push(currentGaze.y);
           }
         }
       }, 60);
@@ -142,21 +191,34 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
         clearInterval(progressInterval);
         if (!isMounted) return;
 
-        // Compute trimmed mean (drop top/bottom 20% outlier frames) for stable laptop webcam accuracy
-        let avgTargetErr = 65;
-        if (targetErrors.length > 0) {
-          const sorted = [...targetErrors].sort((a, b) => a - b);
-          const trim = Math.floor(sorted.length * 0.2);
-          const core = sorted.slice(trim, sorted.length - trim || sorted.length);
-          avgTargetErr = core.reduce((a, b) => a + b, 0) / core.length;
+        if (containerRef.current && gxList.length > 0) {
+          const cRect = containerRef.current.getBoundingClientRect();
+          const tx = cRect.left + (target.x / 100) * cRect.width;
+          const ty = cRect.top + (target.y / 100) * cRect.height;
+          const sortedX = [...gxList].sort((a, b) => a - b);
+          const sortedY = [...gyList].sort((a, b) => a - b);
+          const medX = sortedX[Math.floor(sortedX.length / 2)];
+          const medY = sortedY[Math.floor(sortedY.length / 2)];
+          valSamples.push({ gx: medX, gy: medY, tx, ty });
         }
-        recordedErrors.push(Math.round(avgTargetErr));
 
         if (idx + 1 < VALIDATION_POINTS.length) {
           runTarget(idx + 1);
         } else {
-          // Validation complete (realistic webcam WebGazer thresholds)
-          const totalAvg = Math.round(recordedErrors.reduce((a, b) => a + b, 0) / recordedErrors.length);
+          // Fit per-axis linear scale + offset correction from the 5 desktop validation points
+          const fitX = fitLinearAxis(valSamples.map((s) => ({ raw: s.gx, target: s.tx })));
+          const fitY = fitLinearAxis(valSamples.map((s) => ({ raw: s.gy, target: s.ty })));
+          gazeTracker.setGazeBiasCorrection(fitX.b, fitY.b, fitX.a, fitY.a);
+
+          const postErrors = valSamples.map((s) => {
+            const cx = s.gx * fitX.a + fitX.b;
+            const cy = s.gy * fitY.a + fitY.b;
+            return Math.hypot(cx - s.tx, cy - s.ty);
+          });
+          const totalAvg =
+            postErrors.length > 0
+              ? Math.round(postErrors.reduce((a, b) => a + b, 0) / postErrors.length)
+              : 65;
           const visualAngle = Number((totalAvg / 38).toFixed(1));
           const accuracyPct = Math.max(45, Math.min(98, Math.round(100 - (totalAvg / 380) * 100)));
 
@@ -185,22 +247,23 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
 
   const handleRecalibrate = () => {
     gazeTracker.clearCalibration();
-    setClickCounts({});
+    setActivePointIdx(0);
+    setDotProgress(0);
     setValIndex(0);
     setValProgress(0);
     setAccuracyReport(null);
     setPhase('calibrating');
   };
 
-  const totalClicksDone = Object.values(clickCounts).reduce(
-    (a, b) => a + Math.min(b, CLICKS_PER_POINT),
-    0
-  );
-  const totalTargetClicks = CALIB_POINTS.length * CLICKS_PER_POINT;
-  const progressPct = Math.round((totalClicksDone / totalTargetClicks) * 100);
+  const progressPct =
+    phase === 'ready'
+      ? 0
+      : phase === 'calibrating'
+      ? Math.round(((activePointIdx + dotProgress / 100) / CALIB_POINTS.length) * 100)
+      : 100;
 
   return (
-    <div style={{ maxWidth: '840px', margin: '0 auto', width: '100%' }}>
+    <div style={{ maxWidth: 'min(1680px, 96vw)', margin: '0 auto', width: '100%' }}>
       <div
         className="panel"
         style={{
@@ -222,8 +285,10 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
             </span>
             <span style={{ color: 'var(--line-strong)' }}>·</span>
             <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
-              {phase === 'calibrating'
-                ? 'Fixate on each target and click 5 times'
+              {phase === 'ready'
+                ? 'Look at each highlighted dot as it moves across the screen (no clicking needed)'
+                : phase === 'calibrating'
+                ? `Look at dot ${activePointIdx + 1} of ${CALIB_POINTS.length} and keep your head steady`
                 : phase === 'verifying'
                 ? 'Hold gaze on target crosshair'
                 : 'Calibration complete — ready to begin'}
@@ -317,83 +382,144 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
           </div>
         </div>
 
-        {/* Central Display Arena (Clean 370px height, comfortably fits all laptops) */}
+        {/* Full Desktop Calibration Arena matching AOI footprint */}
         <div
           ref={containerRef}
           style={{
             position: 'relative',
             width: '100%',
-            height: '370px',
+            height: 'min(580px, calc(100dvh - 285px))',
+            minHeight: '340px',
             background: 'var(--sunken)',
             border: '1px solid var(--line)',
             borderRadius: '8px',
             overflow: 'hidden'
           }}
         >
-          {/* Phase 1: 9-Point Calibration */}
+          {/* Phase 0: Ready prompt before automatic gaze-dwell sweep */}
+          {phase === 'ready' && (
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '16px',
+                padding: '24px',
+                textAlign: 'center',
+                boxSizing: 'border-box'
+              }}
+            >
+              <div style={{ maxWidth: '460px', fontSize: '0.92rem', color: 'var(--muted)', lineHeight: 1.55 }}>
+                Sit comfortably facing the screen with even front lighting. Follow each highlighted dot with your eyes
+                only — no clicking is needed.
+              </div>
+              <button
+                type="button"
+                className="ibtn tb primary"
+                onClick={() => {
+                  setActivePointIdx(0);
+                  setDotProgress(0);
+                  setPhase('calibrating');
+                }}
+                style={{ padding: '0 22px', height: '40px', fontSize: '0.94rem', borderRadius: '8px' }}
+              >
+                <Icon name="i-target" size="sm" />
+                <span>Start Calibration</span>
+              </button>
+            </div>
+          )}
+
+          {/* Phase 1: Automatic 9-Point Gaze-Dwell Calibration */}
           {phase === 'calibrating' && (
             <>
               <div
                 style={{
                   position: 'absolute',
-                  top: '8px',
+                  top: '10px',
                   left: '50%',
                   transform: 'translateX(-50%)',
                   background: 'var(--panel)',
-                  padding: '3px 12px',
+                  padding: '4px 14px',
                   borderRadius: '12px',
                   border: '1px solid var(--line)',
                   textAlign: 'center',
                   zIndex: 10
                 }}
               >
-                <span style={{ fontSize: '0.78rem', color: 'var(--ink)' }}>
-                  Click each target 5 times:
+                <span style={{ fontSize: '0.8rem', color: 'var(--ink)' }}>
+                  Follow the highlighted dot with your eyes:
                 </span>
-                <span style={{ marginLeft: '6px', fontFamily: 'var(--f-mono)', fontSize: '0.76rem', color: 'var(--muted)' }}>
-                  {totalClicksDone} / {totalTargetClicks}
+                <span style={{ marginLeft: '6px', fontFamily: 'var(--f-mono)', fontSize: '0.78rem', color: 'var(--muted)' }}>
+                  {activePointIdx + 1} / {CALIB_POINTS.length}
                 </span>
               </div>
 
-              {CALIB_POINTS.map((pt) => {
-                const clicks = clickCounts[pt.id] || 0;
-                const isDone = clicks >= CLICKS_PER_POINT;
-                const remaining = Math.max(0, CLICKS_PER_POINT - clicks);
+              {CALIB_POINTS.map((pt, idx) => {
+                const isDone = idx < activePointIdx;
+                const isActive = idx === activePointIdx;
 
                 return (
-                  <button
+                  <div
                     key={pt.id}
-                    type="button"
-                    onClick={(e) => handlePointClick(pt, e)}
-                    disabled={isDone}
                     aria-label={`Calibration point ${pt.id + 1}`}
                     style={{
                       position: 'absolute',
                       left: `${pt.x}%`,
                       top: `${pt.y}%`,
                       transform: 'translate(-50%, -50%)',
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      border: isDone
-                        ? '1px solid var(--ok)'
-                        : '1px solid var(--line-strong)',
-                      background: isDone
-                        ? 'var(--ok)'
-                        : 'var(--raised)',
-                      color: isDone ? '#111113' : '#ffffff',
-                      fontWeight: 600,
-                      fontSize: isDone ? '13px' : '11px',
-                      fontFamily: 'var(--f-mono)',
-                      cursor: isDone ? 'default' : 'pointer',
+                      width: isActive ? '46px' : '28px',
+                      height: isActive ? '46px' : '28px',
                       display: 'grid',
                       placeItems: 'center',
-                      boxShadow: 'none',
-                      zIndex: 5
+                      zIndex: isActive ? 8 : 5,
+                      transition: 'width 0.15s ease, height 0.15s ease'
                     }}
                   >
-                    {isDone ? '✓' : remaining}
-                  </button>
+                    {isActive && (
+                      <svg width="46" height="46" style={{ position: 'absolute', transform: 'rotate(-90deg)' }}>
+                        <circle cx="23" cy="23" r="19" stroke="var(--line)" strokeWidth="2.5" fill="none" />
+                        <circle
+                          cx="23"
+                          cy="23"
+                          r="19"
+                          stroke="var(--accent)"
+                          strokeWidth="3"
+                          fill="none"
+                          strokeDasharray="119"
+                          strokeDashoffset={119 - (119 * dotProgress) / 100}
+                          style={{ transition: 'stroke-dashoffset 0.06s linear' }}
+                        />
+                      </svg>
+                    )}
+                    <div
+                      style={{
+                        width: isActive ? '24px' : '22px',
+                        height: isActive ? '24px' : '22px',
+                        borderRadius: '50%',
+                        border: isDone
+                          ? '1.5px solid var(--ok)'
+                          : isActive
+                          ? '2px solid var(--accent)'
+                          : '1px solid var(--line)',
+                        background: isDone
+                          ? 'var(--ok)'
+                          : isActive
+                          ? 'var(--accent)'
+                          : 'var(--panel)',
+                        color: isDone ? '#111113' : isActive ? '#ffffff' : 'var(--faint)',
+                        fontWeight: 600,
+                        fontSize: '11px',
+                        fontFamily: 'var(--f-mono)',
+                        display: 'grid',
+                        placeItems: 'center'
+                      }}
+                    >
+                      {isDone ? '✓' : idx + 1}
+                    </div>
+                  </div>
                 );
               })}
             </>

@@ -87,7 +87,12 @@ export const HeatmapDialog: React.FC<HeatmapDialogProps> = ({ session, onClose }
       }
     }
 
-    drawHeatmap(canvas, fixations, { radius: 38, opacity: 0.82 });
+    const heatPoints =
+      currentTrial.samples && currentTrial.samples.length > 0
+        ? currentTrial.samples.map((s) => ({ x: s.x, y: s.y, dwell: 120 }))
+        : fixations;
+
+    drawHeatmap(canvas, heatPoints, { radius: 38, opacity: 0.82 });
     drawScanpath(canvas, fixations, { keepHeatmap: true });
     if (bList.length > 0) {
       drawBoundaries(canvas, boundaries, true);

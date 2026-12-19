@@ -80,7 +80,7 @@ export const App: React.FC = () => {
 
   return (
     <>
-      <div className="shell" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
+      <div className="shell" style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', position: 'relative', zIndex: 1 }}>
         <Header
           currentView={currentView}
           onNavigate={(view) => {

@@ -40,17 +40,17 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
   };
 
   return (
-    <div style={{ maxWidth: '1160px', margin: '16px auto', width: '100%' }}>
+    <div style={{ maxWidth: '1160px', margin: '8px auto', width: '100%' }}>
       <div
         className="panel"
         style={{
           borderRadius: '18px',
-          padding: '20px 22px',
+          padding: '16px 20px',
           boxShadow: 'none',
           border: '1px solid var(--line)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '16px'
+          gap: '12px'
         }}
       >
         <div>
@@ -120,7 +120,7 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {SUS_QUESTIONS.map((q) => {
                     const selected = ratings[card.id][q.key];
                     return (
@@ -129,7 +129,7 @@ export const SusStep: React.FC<SusStepProps> = ({ onComplete, onBack }) => {
                         style={{
                           background: 'var(--panel)',
                           border: '1px solid var(--line)',
-                          padding: '9px 11px',
+                          padding: '7px 10px',
                           borderRadius: '9px'
                         }}
                       >

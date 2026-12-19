@@ -385,10 +385,11 @@
 }
 
 .fig svg.box {
-  width: 100%;
+  width: min(100%, calc((100dvh - 375px) / 2));
   height: auto;
   aspect-ratio: 1;
   display: block;
+  margin: 0 auto;
   background: var(--sunken);
   border-radius: 8px;
 }
@@ -427,6 +428,14 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+}
+
+.opts4 .opt,
+.opts4 svg {
+  width: min(100%, calc((100dvh - 375px) / 2)) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  margin: 0 auto;
 }
 
 .qfoot {

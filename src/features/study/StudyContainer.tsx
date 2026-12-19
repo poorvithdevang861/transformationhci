@@ -224,7 +224,7 @@ export const StudyContainer: React.FC<StudyContainerProps> = ({ onNavigate, onSt
   };
 
   return (
-    <div style={{ maxWidth: 'min(1680px, 96vw)', margin: '0 auto', width: '100%', paddingBottom: '24px' }}>
+    <div style={{ maxWidth: 'min(1680px, 96vw)', margin: '0 auto', width: '100%', paddingBottom: '8px' }}>
       {step === 'welcome' && <WelcomeStep onStart={handleStartWelcome} />}
       {step === 'intro' && session && (
         <IntroStep

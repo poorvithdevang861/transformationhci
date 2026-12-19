@@ -20,6 +20,10 @@ class WebGazerService {
   private showDot = false;
   private smoothedX: number | null = null;
   private smoothedY: number | null = null;
+  private biasScaleX = 1;
+  private biasOffsetX = 0;
+  private biasScaleY = 1;
+  private biasOffsetY = 0;
 
   // Boundary-aware AOI assignment state
   private aoiRects: AoiRect[] = [];
@@ -114,17 +118,32 @@ class WebGazerService {
     let x = rawX;
     let y = rawY;
     if (!this.isMouseFallback) {
-      if (this.smoothedX === null || this.smoothedY === null) {
-        this.smoothedX = rawX;
-        this.smoothedY = rawY;
-      } else {
-        // Light damping (0.78) so we don't stack lag on top of WebGazer's Kalman filter
-        const alpha = 0.78;
-        this.smoothedX = alpha * rawX + (1 - alpha) * this.smoothedX;
-        this.smoothedY = alpha * rawY + (1 - alpha) * this.smoothedY;
+      if (
+        !Number.isFinite(rawX) ||
+        !Number.isFinite(rawY) ||
+        rawX < -250 ||
+        rawX > window.innerWidth + 250 ||
+        rawY < -250 ||
+        rawY > window.innerHeight + 250
+      ) {
+        return;
       }
-      x = this.smoothedX;
-      y = this.smoothedY;
+
+      const cx = rawX * this.biasScaleX + this.biasOffsetX;
+      const cy = rawY * this.biasScaleY + this.biasOffsetY;
+
+      if (this.smoothedX === null || this.smoothedY === null) {
+        this.smoothedX = cx;
+        this.smoothedY = cy;
+      } else {
+        // Velocity-adaptive smoothing: fast saccades snap quickly, small jitter stays steady inside AOIs
+        const dist = Math.hypot(cx - this.smoothedX, cy - this.smoothedY);
+        const alpha = dist > 95 ? 0.65 : dist > 35 ? 0.45 : 0.3;
+        this.smoothedX = alpha * cx + (1 - alpha) * this.smoothedX;
+        this.smoothedY = alpha * cy + (1 - alpha) * this.smoothedY;
+      }
+      x = Math.max(0, Math.min(window.innerWidth, this.smoothedX));
+      y = Math.max(0, Math.min(window.innerHeight, this.smoothedY));
     }
 
     if (this.showDot) this.updateDot(x, y);
@@ -132,7 +151,7 @@ class WebGazerService {
 
     if (this.isRecording) {
       const now = performance.now();
-      if (this.aoiDirty || now - this.aoiRectsAt > 250) {
+      if (this.aoiDirty || this.aoiRects.length === 0 || now - this.aoiRectsAt > 250) {
         this.aoiRects = collectAoiRects();
         this.aoiRectsAt = now;
         this.aoiDirty = false;
@@ -162,7 +181,9 @@ class WebGazerService {
     this.snappedSamples = 0;
     this.prevAoiKey = undefined;
     this.aoiDirty = true;
+    this.aoiRects = [];
     this.aoiTolerancePx = toleranceFromError(this.calibrationMeanErrorPx);
+    setTimeout(() => { this.aoiDirty = true; }, 100);
     if (!this.resizeListenerBound && typeof window !== 'undefined') {
       const dirty = () => { this.aoiDirty = true; };
       window.addEventListener('resize', dirty);
@@ -260,9 +281,22 @@ class WebGazerService {
     }
   }
 
+  public setGazeBiasCorrection(offsetX: number, offsetY: number, scaleX = 1, scaleY = 1) {
+    this.biasScaleX = scaleX;
+    this.biasOffsetX = offsetX;
+    this.biasScaleY = scaleY;
+    this.biasOffsetY = offsetY;
+    this.smoothedX = null;
+    this.smoothedY = null;
+  }
+
   public clearCalibration() {
     this.smoothedX = null;
     this.smoothedY = null;
+    this.biasScaleX = 1;
+    this.biasOffsetX = 0;
+    this.biasScaleY = 1;
+    this.biasOffsetY = 0;
     try {
       const wg = (window as unknown as { webgazer?: any }).webgazer;
       if (wg && typeof wg.clearData === 'function') {
