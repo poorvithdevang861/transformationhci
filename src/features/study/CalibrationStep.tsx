@@ -56,6 +56,12 @@ const DOT_SETTLE_MS = 500;
 
 type StepPhase = 'ready' | 'calibrating' | 'verifying' | 'verified';
 
+interface PostureStatus {
+  ok: boolean;
+  label: string;
+  tone: 'ok' | 'warn' | 'bad';
+}
+
 interface AccuracyReport {
   meanErrorPx: number;
   visualAngleDeg: number;
@@ -67,6 +73,11 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
   const [phase, setPhase] = useState<StepPhase>('ready');
   const [activePointIdx, setActivePointIdx] = useState(0);
   const [dotProgress, setDotProgress] = useState(0);
+  const [posture, setPosture] = useState<PostureStatus>({
+    ok: false,
+    label: 'Detecting face position...',
+    tone: 'warn'
+  });
 
   // Verification state
   const [valIndex, setValIndex] = useState(0);
@@ -74,6 +85,8 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
   const [accuracyReport, setAccuracyReport] = useState<AccuracyReport | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
+  const localPreviewStreamRef = useRef<MediaStream | null>(null);
   const latestGazeRef = useRef<{ x: number; y: number } | null>(null);
 
   const isWebcam = gazeTracker.isActive;
@@ -83,6 +96,112 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
+
+  // Show live webcam preview and GazeCloudAPI-style face posture check during 'ready'
+  useEffect(() => {
+    if (phase !== 'ready' || isFallback) {
+      if (localPreviewStreamRef.current) {
+        localPreviewStreamRef.current.getTracks().forEach((t) => t.stop());
+        localPreviewStreamRef.current = null;
+      }
+      return;
+    }
+
+    let cancelled = false;
+
+    const attachVideo = async () => {
+      const wgVideo = document.getElementById('webgazerVideoFeed') as HTMLVideoElement | null;
+      if (wgVideo?.srcObject && previewVideoRef.current) {
+        if (previewVideoRef.current.srcObject !== wgVideo.srcObject) {
+          previewVideoRef.current.srcObject = wgVideo.srcObject;
+          previewVideoRef.current.play().catch(() => {});
+        }
+        return true;
+      }
+      if (!localPreviewStreamRef.current && navigator.mediaDevices?.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+          if (cancelled) {
+            stream.getTracks().forEach((t) => t.stop());
+            return false;
+          }
+          localPreviewStreamRef.current = stream;
+          if (previewVideoRef.current) {
+            previewVideoRef.current.srcObject = stream;
+            previewVideoRef.current.play().catch(() => {});
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      return Boolean(localPreviewStreamRef.current);
+    };
+
+    const check = async () => {
+      await attachVideo();
+      if (cancelled) return;
+
+      const wg = (window as unknown as { webgazer?: any }).webgazer;
+      const wgVideo = document.getElementById('webgazerVideoFeed') as HTMLVideoElement | null;
+      const activeVideo =
+        wgVideo && wgVideo.videoWidth > 0 ? wgVideo : previewVideoRef.current;
+
+      if (!activeVideo || activeVideo.videoWidth === 0) {
+        setPosture({ ok: false, label: 'Initializing camera...', tone: 'warn' });
+        return;
+      }
+
+      try {
+        const tracker = wg?.getTracker?.();
+        const rawPos = tracker?.getPositions?.() || tracker?.getCurrentPosition?.();
+        if (Array.isArray(rawPos) && rawPos.length > 10) {
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const pt of rawPos) {
+            const px = Array.isArray(pt) ? pt[0] : pt?.x;
+            const py = Array.isArray(pt) ? pt[1] : pt?.y;
+            if (typeof px === 'number' && typeof py === 'number') {
+              if (px < minX) minX = px;
+              if (px > maxX) maxX = px;
+              if (py < minY) minY = py;
+              if (py > maxY) maxY = py;
+            }
+          }
+          if (Number.isFinite(minX) && maxX > minX) {
+            const vw = activeVideo.videoWidth || 640;
+            const vh = activeVideo.videoHeight || 480;
+            const cx = ((minX + maxX) / 2) / vw;
+            const cy = ((minY + maxY) / 2) / vh;
+            const fw = (maxX - minX) / vw;
+
+            if (fw < 0.17) {
+              setPosture({ ok: false, label: 'Move slightly closer to the camera', tone: 'warn' });
+            } else if (fw > 0.62) {
+              setPosture({ ok: false, label: 'Move slightly back from the camera', tone: 'warn' });
+            } else if (cx < 0.32 || cx > 0.68 || cy < 0.24 || cy > 0.76) {
+              setPosture({ ok: false, label: 'Center your face inside the oval', tone: 'warn' });
+            } else {
+              setPosture({ ok: true, label: 'Face centered & locked — Ready', tone: 'ok' });
+            }
+            return;
+          }
+        }
+      } catch {}
+
+      setPosture({ ok: true, label: 'Camera live — Center face in oval', tone: 'ok' });
+    };
+
+    check();
+    const timer = window.setInterval(check, 350);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      if (localPreviewStreamRef.current) {
+        localPreviewStreamRef.current.getTracks().forEach((t) => t.stop());
+        localPreviewStreamRef.current = null;
+      }
+    };
+  }, [phase, isFallback]);
 
   // Subscribe to live gaze stream
   useEffect(() => {
@@ -396,7 +515,7 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
             overflow: 'hidden'
           }}
         >
-          {/* Phase 0: Ready prompt before automatic gaze-dwell sweep */}
+          {/* Phase 0: Ready prompt + Face Posture Alignment before automatic gaze-dwell sweep */}
           {phase === 'ready' && (
             <div
               style={{
@@ -406,25 +525,125 @@ export const CalibrationStep: React.FC<CalibrationStepProps> = ({ onComplete, on
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '16px',
-                padding: '24px',
+                gap: '14px',
+                padding: '16px 24px',
                 textAlign: 'center',
                 boxSizing: 'border-box'
               }}
             >
-              <div style={{ maxWidth: '460px', fontSize: '0.92rem', color: 'var(--muted)', lineHeight: 1.55 }}>
-                Sit comfortably facing the screen with even front lighting. Follow each highlighted dot with your eyes
-                only — no clicking is needed.
+              {!isFallback && (
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '260px',
+                    height: '190px',
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    background: '#0f172a',
+                    border: '1.5px solid var(--line-strong)'
+                  }}
+                >
+                  <video
+                    ref={previewVideoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      transform: 'scaleX(-1)'
+                    }}
+                  />
+                  {/* Oval face & eye-level alignment guide */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      pointerEvents: 'none'
+                    }}
+                  >
+                    <div
+                      style={{
+                        position: 'relative',
+                        width: '108px',
+                        height: '138px',
+                        borderRadius: '50%',
+                        border: `2.5px ${posture.ok ? 'solid' : 'dashed'} ${
+                          posture.tone === 'ok'
+                            ? '#22c55e'
+                            : posture.tone === 'warn'
+                            ? '#f59e0b'
+                            : '#ef4444'
+                        }`,
+                        boxShadow: '0 0 0 999px rgba(15, 23, 42, 0.34)',
+                        transition: 'border-color 0.2s ease'
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: '14px',
+                          right: '14px',
+                          top: '42%',
+                          borderTop: `1px dashed ${posture.ok ? 'rgba(34, 197, 94, 0.85)' : 'rgba(96, 165, 250, 0.85)'}`
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Live posture status badge */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      bottom: '8px',
+                      left: '50%',
+                      transform: 'translateX(-50%)',
+                      whiteSpace: 'nowrap',
+                      padding: '3px 10px',
+                      borderRadius: '999px',
+                      background: 'rgba(15, 23, 42, 0.82)',
+                      color:
+                        posture.tone === 'ok'
+                          ? '#4ade80'
+                          : posture.tone === 'warn'
+                          ? '#fbbf24'
+                          : '#f87171',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      fontFamily: 'var(--f-mono)'
+                    }}
+                  >
+                    {posture.label}
+                  </div>
+                </div>
+              )}
+
+              <div style={{ maxWidth: '480px', fontSize: '0.88rem', color: 'var(--muted)', lineHeight: 1.5 }}>
+                Keep your head steady inside the green oval, then click Start Calibration and follow each dot with your
+                eyes only.
               </div>
               <button
                 type="button"
                 className="ibtn tb primary"
                 onClick={() => {
+                  if (localPreviewStreamRef.current) {
+                    localPreviewStreamRef.current.getTracks().forEach((t) => t.stop());
+                    localPreviewStreamRef.current = null;
+                  }
                   setActivePointIdx(0);
                   setDotProgress(0);
                   setPhase('calibrating');
                 }}
-                style={{ padding: '0 22px', height: '40px', fontSize: '0.94rem', borderRadius: '8px' }}
+                style={{
+                  padding: '0 22px',
+                  height: '40px',
+                  fontSize: '0.94rem',
+                  borderRadius: '8px'
+                }}
               >
                 <Icon name="i-target" size="sm" />
                 <span>Start Calibration</span>

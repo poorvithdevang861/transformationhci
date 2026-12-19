@@ -100,58 +100,24 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
             <button
               type="button"
+              className={`ibtn tb ${currentView === 'analytics' ? 'primary' : ''}`}
+              onClick={() => onNavigate('analytics')}
+              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
+              title="Eye-Gaze & Hint Interaction Analytics"
+            >
+              <Icon name="i-eye" size="sm" />
+              <span>Analytics</span>
+            </button>
+            <button
+              type="button"
               className={`ibtn tb ${currentView === 'problems' ? 'primary' : ''}`}
               onClick={() => onNavigate('problems')}
               style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
             >
               <Icon name="i-upload" size="sm" />
-              <span>Problem Sets &amp; Hint Builder</span>
-            </button>
-            <button
-              type="button"
-              className={`ibtn tb ${currentView === 'analytics' ? 'primary' : ''}`}
-              onClick={() => onNavigate('analytics')}
-              style={{ height: '34px', borderRadius: '8px', padding: '0 12px', fontSize: '0.84rem' }}
-              title="Eye-Gaze Journey & Hint Interaction Analytics"
-            >
-              <Icon name="i-eye" size="sm" />
-              <span>Journey Analytics</span>
+              <span>Problem Set Builder</span>
             </button>
           </>
-        )}
-
-        {/* Role Badge */}
-        {currentUser && (
-          <span
-            className="pill"
-            style={{
-              fontSize: '0.74rem',
-              background: isAdmin ? 'rgba(168, 85, 247, 0.15)' : 'var(--raised)',
-              color: isAdmin ? 'var(--accent)' : 'var(--muted)',
-              borderColor: isAdmin ? 'rgba(168, 85, 247, 0.3)' : 'var(--line)',
-              padding: '2px 8px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}
-          >
-            <Icon name={isAdmin ? 'i-shield' : 'i-user'} size="sm" />
-            <span>{isAdmin ? 'Admin' : 'User'}</span>
-          </span>
-        )}
-
-        {/* Sign Out Button */}
-        {currentUser && (
-          <button
-            type="button"
-            className="ibtn tb"
-            onClick={onSignOut}
-            title={`Sign out of ${currentUser.username} session`}
-            style={{ height: '34px', borderRadius: '8px', padding: '0 10px', fontSize: '0.8rem', gap: '5px' }}
-          >
-            <Icon name="i-log-out" size="sm" />
-            <span>Sign Out</span>
-          </button>
         )}
 
         {/* Theme Toggle */}
@@ -165,6 +131,55 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <Icon name={theme === 'dark' ? 'i-sun' : 'i-moon'} size="sm" />
         </button>
+
+        {/* Role Badge + Sign Out wrapped in one box */}
+        {currentUser && (
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              height: '34px',
+              borderRadius: '8px',
+              border: '1px solid var(--line)',
+              background: 'var(--sunken)',
+              padding: '0 4px 0 10px',
+              gap: '8px'
+            }}
+          >
+            <span
+              style={{
+                fontSize: '0.76rem',
+                fontWeight: 600,
+                color: isAdmin ? 'var(--accent)' : 'var(--muted)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <Icon name={isAdmin ? 'i-shield' : 'i-user'} size="sm" />
+              <span>{isAdmin ? 'Admin' : 'User'}</span>
+            </span>
+            <span style={{ width: '1px', height: '16px', background: 'var(--line)' }} />
+            <button
+              type="button"
+              className="ibtn tb"
+              onClick={onSignOut}
+              title={`Sign out of ${currentUser.username} session`}
+              style={{
+                height: '26px',
+                borderRadius: '6px',
+                padding: '0 8px',
+                fontSize: '0.78rem',
+                gap: '5px',
+                border: 'none',
+                background: 'transparent'
+              }}
+            >
+              <Icon name="i-log-out" size="sm" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );

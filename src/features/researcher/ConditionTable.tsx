@@ -29,6 +29,14 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
   };
 
   sessions.forEach((s) => {
+    const survey = s.survey || {};
+    const totalExpected = s.curatedProblems?.length || (s.mode === 'curated' ? 15 : 10);
+    const isDone = Boolean(
+      s.completedAt ||
+      ((s.trials || []).length >= totalExpected && survey.susByCondition && survey.agencyByCondition && survey.tlxByCondition)
+    );
+    if (!isDone) return;
+
     (s.trials || []).forEach((t) => {
       const cond: ProblemCondition =
         t.condition === 'animated' ? 'animated' : t.condition === 'mixed' ? 'mixed' : 'static';
@@ -78,8 +86,8 @@ export const ConditionTable: React.FC<ConditionTableProps> = ({ sessions }) => {
   });
 
   return (
-    <div style={{ overflowX: 'auto', marginBottom: '20px' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+    <div style={{ overflowX: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
         <thead>
           <tr style={{ borderBottom: '1px solid var(--line)', textAlign: 'left', color: 'var(--faint)' }}>
             <th style={{ padding: '8px' }}>Condition</th>

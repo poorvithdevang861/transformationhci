@@ -43,11 +43,21 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
   };
 
   return (
-    <div className="panel" style={{ marginTop: '16px' }}>
-      <div className="edge" style={{ marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-        <div>
-          <div className="eyebrow">Participants</div>
-          <h2 className="ptitle">Recorded Sessions</h2>
+    <div
+      className="panel"
+      style={{
+        padding: '12px 16px',
+        flex: 1,
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+      }}
+    >
+      <div className="edge" style={{ flexWrap: 'wrap', gap: '8px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+          <span className="eyebrow" style={{ margin: 0 }}>Participants</span>
+          <h2 className="ptitle" style={{ margin: 0, fontSize: '1rem' }}>Recorded Sessions</h2>
         </div>
         {sessions.length > 0 && selectedIds.length > 0 && (
           <button
@@ -57,7 +67,7 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
               onDeleteSessions(selectedIds);
               setSelectedIds([]);
             }}
-            style={{ height: '32px', borderRadius: '8px', padding: '0 12px' }}
+            style={{ height: '30px', borderRadius: '8px', padding: '0 12px' }}
           >
             <Icon name="i-trash" size="sm" />
             <span>Delete Selected ({selectedIds.length})</span>
@@ -65,8 +75,8 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
         )}
       </div>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+      <div style={{ overflow: 'auto', flex: 1, minHeight: 0 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--line)', textAlign: 'left', color: 'var(--faint)' }}>
               <th style={{ padding: '8px', width: '32px' }}>
@@ -100,9 +110,22 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
             ) : (
               sortedSessions.map((s) => {
                 const trials = s.trials || [];
+                const totalTrialsExpected = s.curatedProblems?.length || (s.mode === 'curated' ? 15 : 10);
+                const survey = s.survey || {};
+                const isDone = Boolean(
+                  s.completedAt ||
+                  (trials.length >= totalTrialsExpected &&
+                    survey.susByCondition &&
+                    survey.agencyByCondition &&
+                    survey.tlxByCondition)
+                );
+
                 const correct = trials.filter((t) => t.correct).length;
-                const acc = trials.length > 0 ? `${((correct / trials.length) * 100).toFixed(0)}%` : '–';
-                const meanTime = trials.length > 0 ? `${(trials.reduce((acc, t) => acc + t.timeMs, 0) / trials.length / 1000).toFixed(1)}s` : '–';
+                const acc = isDone && trials.length > 0 ? `${((correct / trials.length) * 100).toFixed(0)}%` : '–';
+                const meanTime =
+                  isDone && trials.length > 0
+                    ? `${(trials.reduce((acc, t) => acc + t.timeMs, 0) / trials.length / 1000).toFixed(1)}s`
+                    : '–';
 
                 const meanMap = (m?: Record<string, number>) => {
                   if (!m || typeof m !== 'object') return null;
@@ -115,7 +138,6 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
                   return condMeans.length > 0 ? condMeans.reduce((a, b) => a + b, 0) / condMeans.length : null;
                 };
 
-                const survey = s.survey || {};
                 const effortByCond = survey.mentalEffortByCondition
                   ? Object.values(survey.mentalEffortByCondition).map(Number).filter((v) => Number.isFinite(v))
                   : [];
@@ -124,18 +146,17 @@ export const SessionsTable: React.FC<SessionsTableProps> = ({
                   : effortByCond.length > 0
                   ? effortByCond.reduce((a, b) => a + b, 0) / effortByCond.length
                   : null;
-                const effort = effortNum !== null && Number.isFinite(effortNum) ? effortNum.toFixed(1) : '–';
+                const effort = isDone && effortNum !== null && Number.isFinite(effortNum) ? effortNum.toFixed(1) : '–';
 
                 const tlxNum = meanMap(survey.tlx) ?? meanByCond(survey.tlxByCondition);
-                const tlx = tlxNum !== null ? tlxNum.toFixed(1) : '–';
+                const tlx = isDone && tlxNum !== null ? tlxNum.toFixed(1) : '–';
 
                 const agencyNum = meanMap(survey.agency) ?? meanByCond(survey.agencyByCondition);
-                const agency = agencyNum !== null ? agencyNum.toFixed(1) : '–';
+                const agency = isDone && agencyNum !== null ? agencyNum.toFixed(1) : '–';
 
                 const susNum = meanMap(survey.sus) ?? meanByCond(survey.susByCondition);
-                const sus = susNum !== null ? susNum.toFixed(1) : '–';
+                const sus = isDone && susNum !== null ? susNum.toFixed(1) : '–';
 
-                const totalTrialsExpected = s.curatedProblems?.length || (s.mode === 'curated' ? 15 : 10);
                 const isChecked = selectedIds.includes(s.id);
 
                 return (

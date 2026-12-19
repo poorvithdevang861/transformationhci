@@ -65,19 +65,19 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ sessions }) => {
   ];
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px', margin: '14px 0' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', flexShrink: 0 }}>
       {cards.map((c) => (
         <div
           key={c.label}
           className="panel"
           style={{
-            padding: '16px 18px',
+            padding: '12px 14px',
             background: c.bg,
             border: `1px solid ${c.border}`,
-            borderRadius: '14px',
+            borderRadius: '12px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
+            gap: '4px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
@@ -88,7 +88,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({ sessions }) => {
           </div>
           <div
             style={{
-              fontSize: '1.75rem',
+              fontSize: '1.45rem',
               fontWeight: 700,
               fontFamily: 'var(--f-display)',
               fontVariantNumeric: 'tabular-nums',

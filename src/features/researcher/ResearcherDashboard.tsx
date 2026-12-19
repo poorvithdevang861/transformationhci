@@ -95,7 +95,7 @@ export const ResearcherDashboard: React.FC<ResearcherDashboardProps> = ({ viewMo
 
   if (viewMode === 'problems') {
     return (
-      <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', paddingBottom: '32px' }}>
+      <div style={{ maxWidth: 'min(1680px, 96vw)', margin: '0 auto', width: '100%', paddingBottom: '8px' }}>
         <ProblemSetManager
           problemSets={problemSets}
           activeProblemSetId={config.activeProblemSetId}
@@ -108,17 +108,25 @@ export const ResearcherDashboard: React.FC<ResearcherDashboardProps> = ({ viewMo
   }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', width: '100%', paddingBottom: '32px' }}>
-      <div style={{ marginBottom: '14px' }}>
-        <div className="eyebrow">Experiment Control</div>
-        <h1 style={{ margin: 0 }}>Researcher Dashboard</h1>
-      </div>
-
+    <div
+      style={{
+        maxWidth: 'min(1680px, 96vw)',
+        margin: '0 auto',
+        width: '100%',
+        height: 'calc(100dvh - 76px)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+        overflow: 'hidden',
+      }}
+    >
       <KpiCards sessions={sessions} />
 
-      <div className="panel" style={{ marginTop: '16px' }}>
-        <div className="eyebrow">Analysis</div>
-        <h2 className="ptitle" style={{ marginBottom: '12px' }}>Performance by Hint Condition</h2>
+      <div className="panel" style={{ padding: '12px 16px', flexShrink: 0, gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
+          <span className="eyebrow" style={{ margin: 0 }}>Analysis</span>
+          <h2 className="ptitle" style={{ margin: 0, fontSize: '1rem' }}>Performance by Hint Condition</h2>
+        </div>
         <ConditionTable sessions={sessions} />
       </div>
 
